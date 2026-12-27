@@ -1,5 +1,16 @@
-// Gelembung pendapatan, internet, dan jumlah penduduk.
+// CHART 5: GELEMBUNG PENDAPATAN DAN INTERNET
 // Pertanyaan: apakah negara yang lebih kaya punya lebih banyak pengguna internet?
+//
+// Data: PDB per kapita dalam US$ (NY.GDP.PCAP.CD), persen pengguna internet (IT.NET.USER.ZS),
+// dan jumlah penduduk (SP.POP.TOTL).
+// Cara baca: makin ke kanan = makin kaya per orang, makin ke atas = makin banyak yang online,
+// gelembung makin besar = penduduk makin banyak. Merah = negara yang disorot.
+//
+// Jangan keliru:
+// - Ukuran gelembung adalah jumlah penduduk, bukan besar ekonomi atau jumlah pengguna internet.
+// - Sumbu mendatar memakai skala log, jadi jarak antarnegara tidak sama dengan selisih dolarnya.
+// - Gelembung punya ukuran minimum supaya tetap terlihat, jadi Singapura tampak lebih besar dari porsinya.
+// - Polanya menunjukkan hubungan, bukan bukti bahwa kaya menyebabkan lebih banyak yang online.
 daftarkan('gelembung', () => {
   // Nama negara ditaruh di kiri (-1) atau kanan (1) gelembung supaya tidak bertabrakan.
   const SISI = { PHL: -1, VNM: -1, IDN: 1, THA: 1, MYS: 1 };

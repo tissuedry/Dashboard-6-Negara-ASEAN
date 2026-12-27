@@ -1,5 +1,14 @@
-// Garis pengangguran yang tergambar mengikuti tahun.
+// CHART 3: GARIS TINGKAT PENGANGGURAN
 // Pertanyaan: bagaimana pengangguran sebelum, saat, dan sesudah pandemi?
+//
+// Data: pengangguran, persen angkatan kerja (SL.UEM.TOTL.ZS).
+// Cara baca: garis naik = pengangguran bertambah, garis turun = berkurang.
+// Garis tergambar dari 2015 sampai tahun yang dipilih di slider. Merah = negara yang disorot.
+//
+// Jangan keliru:
+// - Penyebutnya angkatan kerja (orang yang bekerja atau mencari kerja), bukan seluruh penduduk.
+// - Garis yang berhenti di tengah bukan data kosong. Tahun sesudahnya memang belum ditampilkan.
+// - Nama negara bisa digeser sedikit supaya tidak bertumpuk. Nilai sebenarnya ada di titik ujung garis.
 daftarkan('pengangguran', () => {
   let sampai = TAHUN_AWAL;
 
@@ -60,6 +69,7 @@ daftarkan('pengangguran', () => {
     sampai = tahun;
     chart.sorot = sorot;
     chart.data.datasets.forEach((d) => {
+      d.data = DATA.pengangguran[d.kode].map((y, i) => ({ x: TAHUN_AWAL + i, y }));
       d.borderColor = warnaNegara(d.kode, sorot);
       d.borderWidth = d.kode === sorot ? 3.5 : 2;
       d.order = d.kode === sorot ? 0 : 1; // garis yang disorot digambar paling atas

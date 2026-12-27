@@ -1,5 +1,14 @@
-// Peta pertumbuhan ekonomi (choropleth).
+// CHART 1: PETA PERTUMBUHAN EKONOMI (choropleth)
 // Pertanyaan: ekonomi negara mana yang tumbuh, mana yang menyusut?
+//
+// Data: pertumbuhan PDB, persen dibanding tahun sebelumnya (NY.GDP.MKTP.KD.ZG).
+// Cara baca: biru = ekonomi tumbuh, merah = menyusut. Makin pekat warnanya, makin besar angkanya.
+//
+// Jangan keliru:
+// - Yang ditunjukkan adalah laju pertumbuhan, bukan besar ekonomi. Biru pekat tidak berarti negara paling kaya.
+// - Merah di peta berarti menyusut. Di chart 2, 3, dan 5, merah berarti negara yang disorot.
+//   Di peta, negara yang disorot ditandai garis tepi hitam tebal.
+// - Warna abu-abu muda polos adalah wilayah di luar enam negara yang dibandingkan.
 daftarkan('peta', () => {
   const svg = document.getElementById('peta');
 

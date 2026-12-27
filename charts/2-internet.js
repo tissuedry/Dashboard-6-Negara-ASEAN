@@ -1,5 +1,13 @@
-// Balapan batang pengguna internet.
+// CHART 2: BATANG PENGGUNA INTERNET
 // Pertanyaan: negara mana yang paling banyak online?
+//
+// Data: persen penduduk yang memakai internet (IT.NET.USER.ZS).
+// Cara baca: batang makin panjang = porsi penduduk yang online makin besar. Urutan teratas = tertinggi.
+// Saat tahun berganti, batang bertukar posisi mengikuti peringkat. Merah = negara yang disorot.
+//
+// Jangan keliru:
+// - Angkanya persen, bukan jumlah orang. Indonesia bisa berada di bawah Singapura
+//   walaupun jumlah pengguna internetnya jauh lebih banyak.
 daftarkan('internet', () => {
   const urutan = (tahun) => [...KODE].sort((a, b) => nilai('internet', b, tahun) - nilai('internet', a, tahun));
 

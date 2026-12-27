@@ -1,5 +1,14 @@
-// Donat jenis pekerjaan di negara yang disorot.
+// CHART 4: DONAT PEKERJA PER SEKTOR
 // Pertanyaan: orang bekerja di sektor apa, dan bagaimana porsinya bergeser?
+//
+// Data: persen pekerja di pertanian, industri, dan jasa
+// (SL.AGR.EMPL.ZS, SL.IND.EMPL.ZS, SL.SRV.EMPL.ZS).
+// Cara baca: satu donat = seluruh pekerja di satu negara. Irisan makin besar = porsi pekerjanya makin besar.
+//
+// Jangan keliru:
+// - Donat ini hanya untuk negara yang sedang disorot, bukan gabungan enam negara.
+// - Yang dibagi adalah jumlah pekerja, bukan sumbangan tiap sektor ke PDB.
+// - Warna di sini hanya membedakan sektor. Biru tidak berarti tumbuh seperti di peta.
 daftarkan('sektor', () => {
   const SEKTOR = [['pertanian', 'Pertanian'], ['industri', 'Industri'], ['jasa', 'Jasa']];
   const judul = document.getElementById('sektor-judul');
