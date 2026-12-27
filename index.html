@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard 6 Negara ASEAN</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Pandemi memukul lima dari enam ekonomi ASEAN</h1>
+  </header>
+
+  <div id="kontrol">
+    <div class="isi">
+      <button id="putar" type="button">Putar</button>
+      <output id="tahun" for="slider">2020</output>
+      <input id="slider" type="range" min="2015" max="2024" step="1" value="2020" aria-label="Tahun">
+      <label for="negara"><span>Sorot negara</span> <select id="negara" aria-label="Sorot negara"></select></label>
+    </div>
+  </div>
+
+  <main>
+    <!-- charts/2-internet.js -->
+    <section id="kotak-internet">
+      <h2>Negara mana yang paling banyak online?</h2>
+      <p class="satuan">Persen penduduk</p>
+      <div class="kanvas"><canvas id="internet" role="img" aria-label="Peringkat pengguna internet enam negara"></canvas></div>
+    </section>
+
+    <!-- charts/1-peta.js -->
+    <section id="kotak-peta">
+      <h2>Ekonomi siapa yang tumbuh, siapa yang menyusut?</h2>
+      <p class="satuan" id="peta-ringkas"></p>
+      <svg id="peta" role="img" aria-label="Peta pertumbuhan ekonomi enam negara"></svg>
+      <div class="skala"><span>menyusut 10%</span><i></i><span>tumbuh 10%</span></div>
+    </section>
+
+    <!-- charts/4-sektor.js -->
+    <section id="kotak-sektor">
+      <h2 id="sektor-judul">Orang Indonesia bekerja di sektor apa?</h2>
+      <p class="satuan">Persen pekerja</p>
+      <div class="kanvas"><canvas id="sektor" role="img" aria-label="Porsi pekerja per sektor"></canvas></div>
+      <ul id="sektor-daftar"></ul>
+    </section>
+
+    <!-- charts/3-pengangguran.js -->
+    <section id="kotak-pengangguran">
+      <h2>Pengangguran naik saat pandemi, lalu turun</h2>
+      <p class="satuan">Persen angkatan kerja</p>
+      <div class="kanvas"><canvas id="pengangguran" role="img" aria-label="Garis tingkat pengangguran enam negara"></canvas></div>
+    </section>
+
+    <!-- charts/5-gelembung.js -->
+    <section id="kotak-gelembung">
+      <h2>Makin kaya, makin banyak yang online?</h2>
+      <p class="satuan">Ukuran gelembung = jumlah penduduk</p>
+      <div class="kanvas"><canvas id="gelembung" role="img" aria-label="Gelembung PDB per kapita, pengguna internet, dan penduduk"></canvas></div>
+    </section>
+  </main>
+
+  <footer>
+    <details>
+      <summary>Lihat tabel angka</summary>
+      <div class="gulir">
+        <table>
+          <thead><tr><th scope="col">Negara</th><th scope="col">Pertumbuhan PDB</th><th scope="col">Internet</th><th scope="col">Pengangguran</th><th scope="col">PDB per kapita</th><th scope="col">Penduduk</th></tr></thead>
+          <tbody id="tabel"></tbody>
+        </table>
+      </div>
+    </details>
+    <div class="identitas">
+      <p><b>© 2026 Kelompok 9</b><br>Visualisasi Data (CAK4XBB3), kelas BS1IF-47-GAB02<br>Telkom University</p>
+      <p>Sumber data:<br><a href="https://data.worldbank.org">World Bank, World Development Indicators (data.worldbank.org)</a></p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/bentuk-peta.js"></script>
+  <script src="charts/1-peta.js"></script>
+  <script src="charts/2-internet.js"></script>
+  <script src="charts/3-pengangguran.js"></script>
+  <script src="charts/4-sektor.js"></script>
+  <script src="charts/5-gelembung.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
