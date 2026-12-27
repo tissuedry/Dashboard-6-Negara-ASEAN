@@ -20,7 +20,6 @@
 - URL sumber: https://data.worldbank.org
 - Cakupan: 6 negara, tahun 2015-2024 (60 baris, 8 variabel)
 - Cara ambil: langsung dari API World Bank (https://api.worldbank.org/v2) saat halaman dibuka, lihat `js/ambil-api.js`
-- Data cadangan kalau API tidak tersedia: `js/data.js`, juga dalam bentuk CSV di [data/dataset-asean.csv](data/dataset-asean.csv)
 
 | Data | Dipakai di chart | Link sumber |
 |---|---|---|

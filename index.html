@@ -22,7 +22,12 @@
     </div>
   </div>
 
-  <main>
+  <div id="memuat">
+    <p id="pesan" role="status">Mengambil data dari API World Bank...</p>
+    <button id="coba-lagi" type="button" hidden>Coba lagi</button>
+  </div>
+
+  <main hidden>
     <!-- charts/2-internet.js -->
     <section id="kotak-internet">
       <h2>Negara mana yang paling banyak online?</h2>
@@ -62,7 +67,7 @@
   </main>
 
   <footer>
-    <details>
+    <details hidden>
       <summary>Lihat tabel angka</summary>
       <div class="gulir">
         <table>

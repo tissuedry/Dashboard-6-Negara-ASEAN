@@ -1,5 +1,6 @@
-// Mengambil data terbaru langsung dari API World Bank saat halaman dibuka.
-// Kalau API gagal atau lebih dari 8 detik, dashboard tetap memakai data tersimpan di js/data.js.
+// Mengambil semua data langsung dari API World Bank saat halaman dibuka.
+// API ini satu-satunya sumber angka. Chart baru digambar setelah semua data tiba.
+// Kalau gagal atau lebih dari 30 detik, muncul pesan dan tombol "Coba lagi".
 
 const INDIKATOR = {
   pertumbuhan: 'NY.GDP.MKTP.KD.ZG',
@@ -31,23 +32,34 @@ async function ambilIndikator(nama, sinyal) {
   return hasil;
 }
 
-async function perbaruiDariApi() {
-  const status = document.getElementById('status-data');
+async function muatData() {
+  const pesan = el('pesan');
+  const status = el('status-data');
+  pesan.textContent = 'Mengambil data dari API World Bank...';
+  status.textContent = 'Mengambil data dari API...';
+  el('coba-lagi').hidden = true;
+
   const batas = new AbortController();
-  const waktu = setTimeout(() => batas.abort(), 8000);
+  const waktu = setTimeout(() => batas.abort(), 30000);
   try {
     const nama = Object.keys(INDIKATOR);
     const hasil = await Promise.all(nama.map((n) => ambilIndikator(n, batas.signal)));
-    // Baru diganti setelah semuanya berhasil, supaya data lama dan baru tidak tercampur.
     nama.forEach((n, i) => { DATA[n] = hasil[i]; });
-    gambarUlang();
-    status.textContent = 'Diambil langsung dari API World Bank';
   } catch (err) {
-    batas.abort();
-    console.warn('API World Bank tidak bisa dipakai, memakai data tersimpan:', err.message);
-    status.textContent = 'API tidak tersedia, memakai data tersimpan 27 Desember 2026';
+    batas.abort(); // hentikan permintaan lain yang masih berjalan
+    console.error('Gagal mengambil data dari API World Bank:', err);
+    pesan.textContent = 'Data dari API World Bank gagal diambil. Periksa koneksi internet, lalu coba lagi.';
+    status.textContent = 'Data belum berhasil diambil';
+    el('coba-lagi').hidden = false;
+    return;
   } finally {
     clearTimeout(waktu);
   }
+
+  el('memuat').hidden = true;
+  status.textContent = 'Diambil langsung dari API World Bank';
+  mulai();
 }
-perbaruiDariApi();
+
+el('coba-lagi').addEventListener('click', muatData);
+muatData();

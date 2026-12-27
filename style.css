@@ -9,6 +9,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--kertas); color: var(--tinta); font: 16px/1.5 var(--teks); overflow-x: clip; }
 h1, h2, p, ul { margin: 0; }
 h1, h2 { font-family: var(--judul); font-weight: 700; line-height: 1.08; text-wrap: balance; }
@@ -23,13 +24,17 @@ h1 { font-size: clamp(32px, 5vw, 52px); max-width: 24ch; margin-inline: auto; }
 /* Tombol Putar, slider, pilihan negara */
 #kontrol { position: sticky; top: 0; z-index: 5; background: var(--kertas); border-block: 1px solid var(--tinta); }
 #kontrol .isi { display: grid; grid-template-columns: auto auto minmax(120px, 1fr) auto; gap: 8px 18px; align-items: center; padding-block: 10px; }
-#putar { min-height: 46px; min-width: 112px; padding: 0 20px; border: 0; border-radius: 3px; background: var(--tinta); color: #fff; font-size: 17px; font-weight: 700; }
-#putar:hover { background: #3a3a3a; }
-#putar:active { background: #000; }
+#putar, #coba-lagi { min-height: 46px; min-width: 112px; padding: 0 20px; border: 0; border-radius: 3px; background: var(--tinta); color: #fff; font-size: 17px; font-weight: 700; }
+#putar:hover, #coba-lagi:hover { background: #3a3a3a; }
+#putar:active, #coba-lagi:active { background: #000; }
+#kontrol :disabled { opacity: .45; cursor: default; }
 #tahun { min-width: 2.3em; font: 700 38px/1 var(--judul); font-variant-numeric: tabular-nums; }
 #slider { width: 100%; height: 44px; margin: 0; accent-color: var(--tinta); }
 #kontrol label { display: flex; gap: 10px; align-items: center; }
 #negara { min-height: 44px; padding: 0 10px; border: 1px solid var(--redup); border-radius: 3px; background: var(--kertas); color: var(--tinta); }
+
+/* Pesan selama data diambil dari API */
+#memuat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 50vh; padding: 24px 16px; text-align: center; font-size: 18px; }
 
 /* Susunan kolom seperti koran */
 main { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: clamp(14px, 1.8vw, 24px); padding-block: clamp(16px, 2.4vw, 30px) 40px; }

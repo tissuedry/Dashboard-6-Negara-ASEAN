@@ -18,17 +18,32 @@ if (window.Chart) {
   Chart.defaults.plugins.legend.display = false;
 }
 
-// Kalau satu chart error, empat lainnya tetap jalan.
 const chartAktif = [];
-DAFTAR_CHART.forEach(({ nama, buat }) => {
-  try {
-    chartAktif.push({ nama, gambar: buat() });
-  } catch (err) {
-    console.error(`Chart "${nama}" gagal dibuat:`, err);
-    const kotak = el(nama)?.parentElement;
-    if (kotak) kotak.textContent = 'Grafik ini gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.';
-  }
-});
+
+// Tombol, slider, dan pilihan negara baru bisa dipakai setelah data tiba.
+function aktifkanKontrol(aktif) {
+  ['putar', 'slider', 'negara'].forEach((id) => { el(id).disabled = !aktif; });
+}
+
+// Dipanggil sekali oleh js/ambil-api.js setelah data dari API lengkap.
+function mulai() {
+  document.querySelector('main').hidden = false;
+  document.querySelector('footer details').hidden = false;
+  aktifkanKontrol(true);
+  // Kalau satu chart error, empat lainnya tetap jalan.
+  DAFTAR_CHART.forEach(({ nama, buat }) => {
+    try {
+      chartAktif.push({ nama, gambar: buat() });
+    } catch (err) {
+      console.error(`Chart "${nama}" gagal dibuat:`, err);
+      const kotak = el(nama)?.parentElement;
+      if (kotak) kotak.textContent = 'Grafik ini gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.';
+    }
+  });
+  new ResizeObserver(gambarUlang).observe(document.querySelector('main'));
+  document.fonts?.ready.then(gambarUlang);
+  gambarUlang();
+}
 
 function perbaruiTeks() {
   const y = Math.round(tahun);
@@ -103,7 +118,4 @@ el('slider').addEventListener('input', (e) => {
 });
 el('negara').innerHTML = KODE.map((k) => `<option value="${k}">${NEGARA[k]}</option>`).join('');
 el('negara').addEventListener('change', (e) => pilihNegara(e.target.value));
-
-new ResizeObserver(gambarUlang).observe(document.querySelector('main'));
-document.fonts?.ready.then(gambarUlang);
-gambarUlang();
+aktifkanKontrol(false);
