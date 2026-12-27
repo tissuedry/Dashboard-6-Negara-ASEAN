@@ -18,7 +18,21 @@
 
 - Nama dataset: World Development Indicators (World Bank)
 - URL sumber: https://data.worldbank.org
-- Batas negara pada peta: Natural Earth, https://www.naturalearthdata.com
+- Cakupan: 6 negara, tahun 2015-2024 (60 baris, 8 variabel)
+- Data yang dipakai: [data/dataset-asean.csv](data/dataset-asean.csv)
+
+| Data | Dipakai di chart | Link sumber |
+|---|---|---|
+| Pertumbuhan PDB | Peta | [NY.GDP.MKTP.KD.ZG](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG) |
+| Pengguna internet | Bar, Bubble | [IT.NET.USER.ZS](https://data.worldbank.org/indicator/IT.NET.USER.ZS) |
+| Pengangguran | Line | [SL.UEM.TOTL.ZS](https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS) |
+| Pekerja sektor pertanian | Doughnut | [SL.AGR.EMPL.ZS](https://data.worldbank.org/indicator/SL.AGR.EMPL.ZS) |
+| Pekerja sektor industri | Doughnut | [SL.IND.EMPL.ZS](https://data.worldbank.org/indicator/SL.IND.EMPL.ZS) |
+| Pekerja sektor jasa | Doughnut | [SL.SRV.EMPL.ZS](https://data.worldbank.org/indicator/SL.SRV.EMPL.ZS) |
+| PDB per kapita | Bubble | [NY.GDP.PCAP.CD](https://data.worldbank.org/indicator/NY.GDP.PCAP.CD) |
+| Jumlah penduduk | Bubble | [SP.POP.TOTL](https://data.worldbank.org/indicator/SP.POP.TOTL) |
+
+Batas negara pada peta: Natural Earth, https://www.naturalearthdata.com
 
 ## Cara Jalankan di Lokal
 
