@@ -1,96 +1,567 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard 6 Negara ASEAN</title>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header>
-    <h1>Pandemi memukul lima dari enam ekonomi ASEAN</h1>
-  </header>
-
-  <div id="kontrol">
-    <div class="isi">
-      <button id="putar" type="button">Putar</button>
-      <output id="tahun" for="slider">2020</output>
-      <input id="slider" type="range" min="2015" max="2024" step="1" value="2020" aria-label="Tahun">
-      <label for="negara"><span>Sorot negara</span> <select id="negara" aria-label="Sorot negara"></select></label>
-    </div>
-  </div>
-
-  <div id="memuat">
-    <p id="pesan" role="status">Mengambil data dari API World Bank...</p>
-    <button id="coba-lagi" type="button" hidden>Coba lagi</button>
-  </div>
-
-  <main hidden>
-    <!-- charts/2-internet.js -->
-    <section id="kotak-internet">
-      <h2>Negara mana yang paling banyak online?</h2>
-      <p class="satuan">Persen penduduk</p>
-      <div class="kanvas"><canvas id="internet" role="img" aria-label="Peringkat pengguna internet enam negara"></canvas></div>
-    </section>
-
-    <!-- charts/1-peta.js -->
-    <section id="kotak-peta">
-      <h2>Ekonomi siapa yang tumbuh, siapa yang menyusut?</h2>
-      <p class="satuan" id="peta-ringkas"></p>
-      <svg id="peta" role="img" aria-label="Peta pertumbuhan ekonomi enam negara"></svg>
-      <div class="skala"><span>menyusut 10%</span><i></i><span>tumbuh 10%</span></div>
-    </section>
-
-    <!-- charts/4-sektor.js -->
-    <section id="kotak-sektor">
-      <h2 id="sektor-judul">Orang Indonesia bekerja di sektor apa?</h2>
-      <p class="satuan">Persen pekerja</p>
-      <div class="kanvas"><canvas id="sektor" role="img" aria-label="Porsi pekerja per sektor"></canvas></div>
-      <ul id="sektor-daftar"></ul>
-    </section>
-
-    <!-- charts/3-pengangguran.js -->
-    <section id="kotak-pengangguran">
-      <h2>Pengangguran naik saat pandemi, lalu turun</h2>
-      <p class="satuan">Persen angkatan kerja</p>
-      <div class="kanvas"><canvas id="pengangguran" role="img" aria-label="Garis tingkat pengangguran enam negara"></canvas></div>
-    </section>
-
-    <!-- charts/5-gelembung.js -->
-    <section id="kotak-gelembung">
-      <h2>Makin kaya, makin banyak yang online?</h2>
-      <p class="satuan">Ukuran gelembung = jumlah penduduk</p>
-      <div class="kanvas"><canvas id="gelembung" role="img" aria-label="Gelembung PDB per kapita, pengguna internet, dan penduduk"></canvas></div>
-    </section>
-  </main>
-
-  <footer>
-    <details hidden>
-      <summary>Lihat tabel angka</summary>
-      <div class="gulir">
-        <table>
-          <thead><tr><th scope="col">Negara</th><th scope="col">Pertumbuhan PDB</th><th scope="col">Internet</th><th scope="col">Pengangguran</th><th scope="col">PDB per kapita</th><th scope="col">Penduduk</th></tr></thead>
-          <tbody id="tabel"></tbody>
-        </table>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard 6 Negara ASEAN</title>
+    <meta
+      name="description"
+      content="Cerita dan dashboard interaktif tentang ekonomi, pekerjaan, internet, dan harapan hidup di enam negara ASEAN, 2015 sampai 2024. Data dari World Bank."
+    />
+    <meta name="theme-color" content="#fbf8f2" />
+    <!-- Ikon tab: enam titik untuk enam negara -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213d'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='11' r='3'/%3E%3Ccircle cx='16' cy='11' r='3'/%3E%3Ccircle cx='24' cy='11' r='3'/%3E%3Ccircle cx='8' cy='21' r='3'/%3E%3Ccircle cx='16' cy='21' r='3'/%3E%3C/g%3E%3Ccircle cx='24' cy='21' r='3' fill='%23ff6b6b'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&amp;display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Cerita yang bergerak saat digulir. Isinya dari js/cerita.js -->
+    <section id="cerita" aria-label="Cerita data">
+      <div class="panggung">
+        <canvas
+          id="cerita-kanvas"
+          role="img"
+          aria-label="Titik-titik data yang menyusun peta dan chart sesuai langkah cerita"
+        ></canvas>
+        <div id="cerita-tooltip" class="tip" hidden></div>
+        <nav id="cerita-nav" aria-label="Langkah cerita"></nav>
       </div>
-    </details>
-    <div class="identitas">
-      <p><b>© 2026 Kelompok 9</b><br>Visualisasi Data (CAK4XBB3), kelas BS1IF-47-GAB02<br>Telkom University</p>
-      <p>Sumber data:<br><a href="https://data.worldbank.org">World Bank, World Development Indicators (data.worldbank.org)</a><br><span id="status-data">Mengambil data dari API...</span></p>
-    </div>
-  </footer>
+      <div id="cerita-langkah">
+        <header class="langkah pembuka">
+          <div>
+            <span class="nomor" role="img" aria-label="Layar 1 dari 5"
+              >1/5</span
+            >
+            <h1>
+              Pada 2020, ekonomi lima dari enam negara ini
+              <em class="menyusut">menyusut</em>
+            </h1>
+            <p class="pengantar">
+              Enam negara dengan PDB terbesar di ASEAN<span class="rinci"
+                >: ekonomi, pekerjaan, internet, dan kesehatan</span
+              >
+              dari 2015 sampai 2024. Data dari World Bank.
+            </p>
+            <p class="ajakan">
+              <button id="mulai-cerita" type="button">Mulai cerita</button>
+              <a href="#dasbor">Langsung ke dashboard</a>
+            </p>
+          </div>
+        </header>
+      </div>
+    </section>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/bentuk-peta.js"></script>
-  <script src="charts/1-peta.js"></script>
-  <script src="charts/2-internet.js"></script>
-  <script src="charts/3-pengangguran.js"></script>
-  <script src="charts/4-sektor.js"></script>
-  <script src="charts/5-gelembung.js"></script>
-  <script src="app.js"></script>
-  <script src="js/ambil-api.js"></script>
-</body>
+    <div id="dasbor">
+      <h2>Jelajahi datanya sendiri</h2>
+      <p>
+        Putar tahunnya, atau klik negara di peta dan chart mana pun. Pilih
+        negara kedua untuk membandingkannya.
+      </p>
+    </div>
+
+    <div id="kontrol">
+      <div class="isi">
+        <button id="putar" type="button">Putar</button>
+        <output id="tahun" for="slider">2024</output>
+        <div id="garis-waktu">
+          <input
+            id="slider"
+            type="range"
+            min="2015"
+            max="2024"
+            step="1"
+            value="2024"
+            aria-label="Tahun"
+          />
+          <div
+            class="tahun-kunci"
+            role="group"
+            aria-label="Lompat ke tahun kunci"
+          >
+            <button
+              type="button"
+              data-tahun="2019"
+              title="Sebelum pandemi"
+              aria-label="2019, sebelum pandemi"
+            >
+              2019
+            </button>
+            <button
+              type="button"
+              data-tahun="2020"
+              title="Pandemi"
+              aria-label="2020, pandemi"
+            >
+              2020
+            </button>
+            <button
+              type="button"
+              data-tahun="2024"
+              title="Data terbaru"
+              aria-label="2024, data terbaru"
+            >
+              2024
+            </button>
+          </div>
+          <button
+            id="kecepatan"
+            type="button"
+            aria-label="Ganti kecepatan putar"
+            title="Kecepatan putar"
+          >
+            1×
+          </button>
+        </div>
+        <div class="pilih">
+          <label for="negara"
+            ><span>Sorot negara</span>
+            <select id="negara" aria-label="Sorot negara"></select
+          ></label>
+          <label for="pembanding"
+            ><span class="vs">vs</span>
+            <select id="pembanding" aria-label="Bandingkan dengan"></select
+          ></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kartu KPI negara yang disorot. Isinya dari js/kpi-insight.js -->
+    <section id="kpi" aria-labelledby="kpi-judul">
+      <h2 id="kpi-judul">Indonesia, 2024</h2>
+      <ul>
+        <li>
+          <span class="nama">Pertumbuhan PDB</span>
+          <b id="kpi-pertumbuhan">&ndash;</b>
+          <span id="kpi-pertumbuhan-ubah"></span>
+          <span class="arti" id="kpi-pertumbuhan-arti"></span>
+        </li>
+        <li>
+          <span class="nama">Pengguna internet</span>
+          <b id="kpi-internet">&ndash;</b>
+          <span id="kpi-internet-ubah"></span>
+          <span class="arti" id="kpi-internet-arti"></span>
+        </li>
+        <li>
+          <span class="nama">Pengangguran</span>
+          <b id="kpi-pengangguran">&ndash;</b>
+          <span id="kpi-pengangguran-ubah"></span>
+          <span class="arti" id="kpi-pengangguran-arti"></span>
+        </li>
+        <li>
+          <span class="nama">PDB per kapita</span>
+          <b id="kpi-pdbPerKapita">&ndash;</b>
+          <span id="kpi-pdbPerKapita-ubah"></span>
+          <span class="arti" id="kpi-pdbPerKapita-arti"></span>
+        </li>
+      </ul>
+    </section>
+
+    <main>
+      <!-- charts/2-internet.js -->
+      <section id="kotak-internet">
+        <h2>Negara mana yang paling banyak online?</h2>
+        <p class="insight" id="internet-insight"></p>
+        <p class="satuan">Persen penduduk</p>
+        <div class="kanvas">
+          <canvas
+            id="internet"
+            role="img"
+            aria-label="Peringkat pengguna internet enam negara"
+          ></canvas>
+        </div>
+      </section>
+
+      <!-- charts/1-peta.js -->
+      <section id="kotak-peta">
+        <h2>
+          Ekonomi siapa yang <em class="tumbuh">tumbuh</em>, siapa yang
+          <em class="menyusut">menyusut</em>?
+        </h2>
+        <p class="insight" id="peta-ringkas"></p>
+        <div class="wadah-peta">
+          <svg
+            id="peta"
+            role="group"
+            aria-label="Peta pertumbuhan ekonomi enam negara"
+          ></svg>
+          <p id="peta-pesan" aria-hidden="true"></p>
+          <div id="peta-tooltip" class="tip" hidden></div>
+        </div>
+        <div class="skala">
+          <span>menyusut ≥10%</span><i></i><span>tumbuh ≥10%</span>
+        </div>
+      </section>
+
+      <!-- charts/4-sektor.js -->
+      <section id="kotak-sektor">
+        <h2 id="sektor-judul">Orang Indonesia bekerja di sektor apa?</h2>
+        <p class="insight" id="sektor-insight"></p>
+        <p class="satuan" id="sektor-satuan">Persen pekerja</p>
+        <div class="kanvas">
+          <canvas
+            id="sektor"
+            role="img"
+            aria-label="Porsi pekerja per sektor"
+          ></canvas>
+        </div>
+        <ul id="sektor-daftar"></ul>
+      </section>
+
+      <!-- charts/3-pengangguran.js -->
+      <section id="kotak-pengangguran">
+        <h2>Kapan pengangguran mulai turun lagi?</h2>
+        <p class="insight" id="pengangguran-insight"></p>
+        <p class="satuan">Persen angkatan kerja</p>
+        <div class="kanvas">
+          <canvas
+            id="pengangguran"
+            role="img"
+            aria-label="Garis tingkat pengangguran enam negara"
+          ></canvas>
+        </div>
+        <p class="catatan">Estimasi model ILO, bisa berbeda dari angka BPS.</p>
+      </section>
+
+      <!-- charts/5-gelembung.js -->
+      <section id="kotak-gelembung">
+        <h2>Makin kaya, makin banyak yang online?</h2>
+        <p class="insight" id="gelembung-insight"></p>
+        <p class="satuan">
+          Ukuran gelembung = jumlah penduduk. Garis = perjalanan sejak 2015.
+        </p>
+        <div class="kanvas">
+          <canvas
+            id="gelembung"
+            role="img"
+            aria-label="Gelembung PDB per kapita, pengguna internet, dan penduduk"
+          ></canvas>
+        </div>
+        <p class="catatan">Sumbu tegak mulai dari 15%.</p>
+      </section>
+
+      <!-- charts/6-indikator.js -->
+      <section id="kotak-indikator">
+        <div class="keterangan">
+          <h2 id="indikator-judul">Kapan ekonomi kembali ke ukuran 2019?</h2>
+          <p class="insight" id="indikator-insight"></p>
+          <p class="catatan" id="indikator-catatan"></p>
+        </div>
+        <div class="gambar">
+          <fieldset id="pilih-indikator">
+            <legend>Pilih indikator</legend>
+            <label
+              ><input
+                type="radio"
+                name="indikator"
+                value="ukuran"
+                checked
+              /><span>Ukuran ekonomi</span></label
+            >
+            <label
+              ><input type="radio" name="indikator" value="harapanHidup" /><span
+                >Harapan hidup</span
+              ></label
+            >
+            <label
+              ><input type="radio" name="indikator" value="ekspor" /><span
+                >Ekspor</span
+              ></label
+            >
+            <label
+              ><input type="radio" name="indikator" value="inflasi" /><span
+                >Inflasi</span
+              ></label
+            >
+          </fieldset>
+          <div class="kanvas">
+            <canvas
+              id="indikator"
+              role="img"
+              aria-label="Garis ukuran ekonomi, harapan hidup, ekspor, atau inflasi enam negara"
+            ></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Penutup. Angkanya dihitung di js/kpi-insight.js -->
+    <section id="penutup" aria-labelledby="penutup-judul">
+      <div class="isi">
+        <h2 id="penutup-judul">Ringkasan 2015&ndash;2024: apa yang berubah?</h2>
+        <ul>
+          <li id="penutup-pulih"><b></b><span></span></li>
+          <li id="penutup-harapanHidup"><b></b><span></span></li>
+          <li id="penutup-pertanian"><b></b><span></span></li>
+        </ul>
+        <p>Data ini menunjukkan apa yang terjadi, bukan penyebabnya.</p>
+        <button id="ajakan-banding" type="button">
+          Bandingkan Filipina dan Vietnam
+        </button>
+      </div>
+    </section>
+
+    <footer>
+      <details>
+        <summary>Lihat tabel angka</summary>
+        <div
+          class="gulir"
+          tabindex="0"
+          role="region"
+          aria-label="Tabel angka enam negara"
+        >
+          <table>
+            <caption>
+              Angka tahun
+              <span id="tabel-tahun">2024</span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <button type="button" data-urut="">Negara</button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="pertumbuhan">
+                    Pertumbuhan PDB
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="ukuran">
+                    Ukuran ekonomi (2019&nbsp;=&nbsp;100)
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="internet">Internet</button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="pengangguran">
+                    Pengangguran
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="pertanian">
+                    Pekerja pertanian
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="industri">
+                    Pekerja industri
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="jasa">Pekerja jasa</button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="pdbPerKapita">
+                    PDB per kapita
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="penduduk">Penduduk</button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="harapanHidup">
+                    Harapan hidup
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="ekspor">
+                    Ekspor (%&nbsp;PDB)
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" data-urut="inflasi">Inflasi</button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="tabel"></tbody>
+          </table>
+        </div>
+      </details>
+      <details id="catatan-data">
+        <summary>Catatan data</summary>
+        <ul>
+          <li>
+            <b>Kenapa enam negara ini?</b> Keenamnya punya
+            <a href="https://data.worldbank.org/indicator/NY.GDP.MKTP.CD"
+              >PDB terbesar</a
+            >
+            di ASEAN setiap tahun dari 2015 sampai 2024. ASEAN sendiri
+            beranggotakan
+            <a href="https://seads.adb.org/news/timor-leste-joins-asean"
+              >11 negara</a
+            >
+            sejak Oktober 2025.
+          </li>
+          <li>
+            <b>Arti "pulih".</b> Ekonomi disebut pulih kalau ukurannya sudah
+            kembali ke tingkat 2019. Ukurannya dihitung dengan merangkai
+            pertumbuhan PDB tiap tahun.
+          </li>
+          <li>
+            <b>Internet Filipina turun pada 2024.</b> Menurut
+            <a
+              href="https://api.worldbank.org/v2/country/PHL/indicator/IT.NET.USER.ZS?format=json&amp;date=2019:2024&amp;footnote=y"
+              >catatan World Bank</a
+            >, angka 2023 (77,87%) adalah estimasi ITU. Angka 2022 (75,21%)
+            bukan estimasi ITU, melainkan dari kementerian TIK Filipina (DICT),
+            dan tetap lebih tinggi daripada 2024. Angka 2024 (67,26%) hampir
+            sama dengan
+            <a
+              href="https://newsbytes.ph/2025/07/23/ph-internet-access-usage-soared-in-2024-govt-survey/"
+              >survei nasional Filipina</a
+            >, 67,3% penduduk berumur 10 tahun ke atas. Karena sumbernya
+            berganti-ganti, penurunan ini belum tentu berarti penggunanya
+            berkurang.
+          </li>
+          <li>
+            <b>Pertanian Vietnam melonjak pada 2022.</b> World Bank mencatat
+            33,46%, sedangkan
+            <a
+              href="https://theinvestor.vn/news/vietnam-q4-unemployment-rises-to-232-d3103.amp"
+              >statistik resmi Vietnam</a
+            >
+            27,5%. Untuk 2021 dan 2023 kedua sumber hampir sama, jadi lonjakan
+            itu kemungkinan berasal dari cara hitungnya.
+          </li>
+          <li>
+            <b>Pengangguran dan sektor pekerjaan</b> adalah estimasi model ILO,
+            jadi bisa berbeda dari angka resmi tiap negara. Contohnya Indonesia
+            pada 2020: ILO memberi 4,26%, sedangkan
+            <a
+              href="https://www.bps.go.id/id/pressrelease/2020/11/05/1673/agustus-2020--tingkat-pengangguran-terbuka--tpt--sebesar-7-07-persen.html"
+              >BPS mencatat 7,07%</a
+            >
+            (Agustus 2020). Jumlah tiga sektor bisa 99,99% atau 100,01% karena
+            pembulatan.
+          </li>
+          <li>
+            <b>Sumbu yang tidak mulai dari 0.</b> Sumbu tegak ukuran ekonomi,
+            harapan hidup, ekspor, dan chart gelembung tidak mulai dari 0,
+            supaya perubahannya terlihat. Di chart itu yang dibaca posisi garis
+            atau gelembungnya, bukan panjangnya. Ekspor memakai skala log, jadi
+            jarak yang sama berarti kelipatan yang sama. Chart batang tetap
+            mulai dari 0.
+          </li>
+          <li>
+            <b>Kode indikator World Bank.</b> Klik kodenya untuk membuka data
+            aslinya.
+            <ul class="kode">
+              <li>
+                Pertumbuhan PDB:
+                <a href="https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG"
+                  >NY.GDP.MKTP.KD.ZG</a
+                >
+              </li>
+              <li>
+                Pengguna internet:
+                <a href="https://data.worldbank.org/indicator/IT.NET.USER.ZS"
+                  >IT.NET.USER.ZS</a
+                >
+              </li>
+              <li>
+                Pengangguran:
+                <a href="https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS"
+                  >SL.UEM.TOTL.ZS</a
+                >
+              </li>
+              <li>
+                Pekerja pertanian:
+                <a href="https://data.worldbank.org/indicator/SL.AGR.EMPL.ZS"
+                  >SL.AGR.EMPL.ZS</a
+                >
+              </li>
+              <li>
+                Pekerja industri:
+                <a href="https://data.worldbank.org/indicator/SL.IND.EMPL.ZS"
+                  >SL.IND.EMPL.ZS</a
+                >
+              </li>
+              <li>
+                Pekerja jasa:
+                <a href="https://data.worldbank.org/indicator/SL.SRV.EMPL.ZS"
+                  >SL.SRV.EMPL.ZS</a
+                >
+              </li>
+              <li>
+                PDB per kapita:
+                <a href="https://data.worldbank.org/indicator/NY.GDP.PCAP.CD"
+                  >NY.GDP.PCAP.CD</a
+                >
+              </li>
+              <li>
+                Penduduk:
+                <a href="https://data.worldbank.org/indicator/SP.POP.TOTL"
+                  >SP.POP.TOTL</a
+                >
+              </li>
+              <li>
+                Harapan hidup:
+                <a href="https://data.worldbank.org/indicator/SP.DYN.LE00.IN"
+                  >SP.DYN.LE00.IN</a
+                >
+              </li>
+              <li>
+                Ekspor:
+                <a href="https://data.worldbank.org/indicator/NE.EXP.GNFS.ZS"
+                  >NE.EXP.GNFS.ZS</a
+                >
+              </li>
+              <li>
+                Inflasi:
+                <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG"
+                  >FP.CPI.TOTL.ZG</a
+                >
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <p class="catatan">Dicek pada 28 Desember 2026.</p>
+      </details>
+      <p class="satuan">
+        Klik judul kolom di tabel untuk mengurutkan. Pintasan keyboard: spasi
+        untuk putar atau jeda, panah kiri dan kanan untuk ganti tahun.
+        <a href="data/dataset-asean.csv" download>Unduh data (CSV)</a>, berisi
+        11 indikator dari World Bank. Ukuran ekonomi tidak ada di sana, karena
+        dihitung dari pertumbuhan PDB.
+      </p>
+      <div class="identitas">
+        <p>
+          <b>© 2026 Kelompok 9</b><br />Visualisasi Data (CAK4XBB3), kelas
+          BS1IF-47-GAB02<br />Telkom University
+        </p>
+        <p>
+          Sumber data:<br /><a href="https://data.worldbank.org"
+            >World Bank, World Development Indicators (data.worldbank.org)</a
+          ><br /><span id="status-data">Mengambil data dari API...</span>
+        </p>
+      </div>
+    </footer>
+
+    <!-- integrity: browser menolak berkas ini kalau isinya pernah diubah orang lain -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"
+      integrity="sha512-ZwR1/gSZM3ai6vCdI+LVF1zSq/5HznD3ZSTk7kajkaj4D292NLuduDCO1c/NT8Id+jE58KYLKT7hXnbtryGmMg=="
+      crossorigin="anonymous"
+    ></script>
+    <script src="js/data.js"></script>
+    <script src="js/kpi-insight.js"></script>
+    <script src="js/bentuk-peta.js"></script>
+    <script src="js/chart-garis.js"></script>
+    <script src="charts/1-peta.js"></script>
+    <script src="charts/2-internet.js"></script>
+    <script src="charts/3-pengangguran.js"></script>
+    <script src="charts/4-sektor.js"></script>
+    <script src="charts/5-gelembung.js"></script>
+    <script src="charts/6-indikator.js"></script>
+    <script src="app.js"></script>
+    <script src="js/cerita.js"></script>
+    <script src="js/ambil-api.js"></script>
+  </body>
 </html>
