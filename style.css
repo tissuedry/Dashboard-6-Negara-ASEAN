@@ -889,13 +889,18 @@ tbody .pembanding td {
   }
   /* Kolom donatnya sempit. Saat dua negara dibandingkan, tulisannya dirapatkan supaya nama sektor tidak menimpa angkanya */
   .dibandingkan ~ main #sektor-daftar {
-    font-size: 14px;
+    font-size: 13.5px;
   }
   .dibandingkan ~ main #sektor-daftar li {
+    grid-template-columns: 12px 1fr auto;
     gap: 6px;
   }
+  .dibandingkan ~ main #sektor-daftar i {
+    width: 12px;
+    height: 12px;
+  }
   .dibandingkan ~ main #sektor-daftar em {
-    min-width: 48px;
+    min-width: 50px;
   }
 }
 /* Laptop atau proyektor dengan layar pendek (1366x768, 1280x720): jaraknya dirapatkan dan tinggi chart mengikuti
