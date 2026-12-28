@@ -14,12 +14,19 @@
 // - Nama negara bisa digeser sedikit supaya tidak bertumpuk. Nilai sebenarnya ada di titik ujung garis.
 //
 // Garis, penanda pandemi, nama negara, dan klik dibuat oleh chartGaris() di js/chart-garis.js.
-daftarkan('pengangguran', () => {
+daftarkan("pengangguran", () => {
   const PENGANGGURAN = {
-    nama: 'pengangguran',
+    nama: "pengangguran",
     tulis: (n) => `${angka(n, 2)}%`,
-    sumbuY: { ...sumbu(), min: 0, max: 5, ticks: { ...sumbu().ticks, stepSize: 1, callback: (v) => `${v}%` } },
+    sumbuY: {
+      ...sumbu(),
+      min: 0,
+      max: 5,
+      ticks: { ...sumbu().ticks, stepSize: 1, callback: (v) => `${v}%` },
+    },
   };
-  const gambarGaris = chartGaris('pengangguran', PENGANGGURAN);
-  return function gambar(tahun, sorot, info) { return gambarGaris(tahun, sorot, PENGANGGURAN, info); };
+  const gambarGaris = chartGaris("pengangguran", PENGANGGURAN);
+  return function gambar(tahun, sorot, info) {
+    return gambarGaris(tahun, sorot, PENGANGGURAN, info);
+  };
 });
