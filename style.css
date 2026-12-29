@@ -1114,7 +1114,7 @@ tbody .pembanding td {
     animation-delay: calc(var(--urut, 0) * 80ms);
   }
   #kontrol {
-    transition: clip-path 0.2s;
+    transition: max-height 0.2s ease;
   }
   #tahun.tahan {
     animation: denyut 0.7s ease-out;
@@ -1254,21 +1254,18 @@ tbody .pembanding td {
 @media (max-width: 1023px) {
   #kontrol .isi {
     grid-template-columns: auto auto minmax(0, 1fr) auto;
-    gap: 10px 14px;
+    gap: 12px 14px;
+    padding-block: 8px;
   }
   #kontrol {
-    --tampak: 63px;
-    clip-path: inset(0 0 0);
+    --tampak: 58px; /* pas di celah antara baris pertama dan baris kedua */
+    background: var(--latar);
+    backdrop-filter: none;
+    max-height: 180px;
+    overflow: hidden;
   }
   #kontrol.ringkas:not(:has(:focus-visible)) {
-    clip-path: inset(0 0 calc(100% - var(--tampak)));
-  }
-  #kontrol.ringkas:not(:has(:focus-visible))::after {
-    content: "";
-    position: absolute;
-    inset: calc(var(--tampak) - 2px) 0 auto;
-    height: 1px;
-    background: var(--tinta);
+    max-height: var(--tampak);
   }
   #garis-waktu {
     display: contents;
@@ -1279,6 +1276,14 @@ tbody .pembanding td {
   }
   .pilih {
     grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+  .pilih label:first-child {
+    flex: 1;
+  }
+  #negara {
+    flex: 1;
+    min-width: 0;
   }
   #kpi ul {
     grid-template-columns: repeat(2, 1fr);
@@ -1293,14 +1298,14 @@ tbody .pembanding td {
     --baris: 1;
   }
   #internet-insight {
-    --baris: 2;
+    --baris: 3;
   }
+  #sektor-insight {
+    --baris: 3;
+  }
+  #pengangguran-insight,
   #indikator-insight {
     --baris: 2;
-  }
-  #sektor-insight,
-  #pengangguran-insight {
-    --baris: 3;
   }
   main {
     gap: 16px;
@@ -1311,13 +1316,28 @@ tbody .pembanding td {
   #kotak-peta {
     order: -1;
   }
-  #kotak-sektor,
-  #kotak-pengangguran {
+  /* Di tablet, internet dan sektor berdampingan agar proporsional; chart garis & gelembung tetap lebar penuh */
+  #kotak-internet,
+  #kotak-sektor {
     grid-column: span 6;
+  }
+  #kotak-internet .kanvas {
+    min-height: 290px;
+  }
+  #kotak-pengangguran .kanvas,
+  #kotak-gelembung .kanvas,
+  #kotak-indikator .kanvas {
+    height: 330px;
   }
 }
 
-/* Cerita di tablet dan HP: chart di atas, kartu di bawah */
+/* Cerita & penutup di tablet dan HP */
+@media (max-width: 900px) {
+  #penutup ul {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
 @media (max-width: 900px) and (min-height: 481px) {
   .langkah {
     align-items: flex-end;
@@ -1365,10 +1385,10 @@ tbody .pembanding td {
 /* HP yang dimiringkan */
 @media (max-height: 480px) {
   #kontrol {
-    --tampak: 57px;
+    --tampak: 56px;
   }
   #kontrol .isi {
-    gap: 6px 16px;
+    gap: 10px 16px;
     padding-block: 6px;
   }
   .kicker {
@@ -1407,20 +1427,20 @@ tbody .pembanding td {
     --tampak: 56px;
   }
   #kontrol .isi {
-    gap: 8px 10px;
-    padding-block: 6px;
+    gap: 12px 10px;
+    padding-block: 7px;
   }
   #slider {
     grid-column: 3 / -1;
   }
   #kecepatan {
     grid-row: 2;
-    min-width: 52px;
-    padding: 0 7px;
+    min-width: 54px;
+    padding: 0 8px;
   }
   .pilih {
     grid-column: 1 / 4;
-    gap: 6px;
+    gap: 8px;
   }
   .pilih label {
     flex: 1;
@@ -1429,37 +1449,44 @@ tbody .pembanding td {
   .pilih label span:not(.vs) {
     display: none;
   }
+  #kontrol:not(.dibandingkan) .pilih .vs {
+    display: none;
+  }
   #negara,
   #pembanding {
     width: 100%;
-    padding-inline: 5px;
+    padding-inline: 8px;
   }
   #putar {
     min-width: 84px;
-    min-height: 42px;
-    padding: 0 10px;
+    min-height: 40px;
+    padding: 0 11px;
     font-size: 15px;
   }
   #tahun {
     font-size: 28px;
   }
+  #kpi .nama {
+    font-size: 12.5px;
+  }
+  #kpi b {
+    font-size: clamp(21px, 5.8vw, 28px);
+  }
   #kpi li {
-    padding: 12px 14px;
+    min-height: 108px;
+    padding: 12px 13px;
+    font-size: 13.5px;
   }
   #peta-ringkas {
     --baris: 2;
   }
-  #penutup ul {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
   #penutup b {
-    font-size: 34px;
+    font-size: 32px;
   }
 }
 @media (max-width: 640px) {
   h1 {
-    font-size: clamp(26px, 8.2vw, 31px);
+    font-size: clamp(26px, 8vw, 31px);
   }
   .langkah.pembuka {
     padding-top: 16px;
@@ -1473,27 +1500,41 @@ tbody .pembanding td {
     display: none;
   }
   .ajakan {
-    gap: 4px 14px;
-    margin-top: 10px;
+    gap: 6px 14px;
+    margin-top: 12px;
   }
   .ajakan button {
     padding: 0 15px;
   }
-  main section {
-    padding: 16px;
+  .kartu h2 {
+    font-size: 20px;
   }
+  .kartu p {
+    font-size: 15px;
+  }
+  main section {
+    padding: 15px;
+  }
+  #kotak-internet,
   #kotak-sektor,
   #kotak-pengangguran {
     grid-column: 1 / -1;
   }
+  #kotak-internet .kanvas {
+    min-height: 270px;
+  }
   .kanvas {
-    height: 270px;
+    height: 250px;
   }
   #kotak-pengangguran .kanvas,
-  #kotak-gelembung .kanvas,
+  #kotak-gelembung .kanvas {
+    height: 310px;
+  }
   #kotak-indikator .kanvas {
     height: 360px;
   }
+  #internet-insight,
+  #sektor-insight,
   #gelembung-insight,
   #indikator-insight {
     --baris: 3;
@@ -1506,7 +1547,7 @@ tbody .pembanding td {
   }
   .skala {
     gap: 6px;
-    font-size: 13px;
+    font-size: 12.5px;
   }
   #pilih-indikator {
     display: grid;
@@ -1517,13 +1558,31 @@ tbody .pembanding td {
   }
   #pilih-indikator span {
     justify-content: center;
-    padding: 0 6px;
-    border-radius: 0 !important;
+    padding: 0 8px;
+    font-size: 13.5px;
+    border-radius: 0;
+  }
+  #pilih-indikator label:first-of-type span {
+    border-radius: var(--radius) 0 0 0;
+  }
+  #pilih-indikator label:nth-of-type(2) span {
+    border-radius: 0 var(--radius) 0 0;
+  }
+  #pilih-indikator label:nth-of-type(3) span {
+    border-radius: 0 0 0 var(--radius);
+  }
+  #pilih-indikator label:last-of-type span {
+    border-radius: 0 0 var(--radius) 0;
   }
 }
 @media (max-width: 460px) {
-  #internet-insight {
+  #internet-insight,
+  #pengangguran-insight {
     --baris: 3;
+  }
+  #peta-pesan {
+    font-size: 14px;
+    max-width: 7.5em;
   }
 }
 @media (max-width: 350px) {
@@ -1535,8 +1594,15 @@ tbody .pembanding td {
   #indikator-insight {
     --baris: 4;
   }
+  #kpi ul {
+    grid-template-columns: 1fr;
+  }
+  #kpi li + li {
+    border-left: 0;
+    border-top: 1px solid var(--garis);
+  }
   #kpi li {
-    min-height: 130px;
+    min-height: 100px;
   }
 }
 
