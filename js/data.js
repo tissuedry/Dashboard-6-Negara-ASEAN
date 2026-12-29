@@ -305,7 +305,7 @@ let versiData = 1; // bertambah saat data dari API masuk, supaya semua kalimat d
 const WARNA = {
   tinta: "#14213d",
   redup: "#56607a",
-  kertas: "#fbf8f2", // teks dan latar. Teksnya biru sangat tua di atas kertas gading
+  kertas: "#fcfaf5", // permukaan panel & latar canvas agar teks tetap terbaca rapi
   sorot: "#141414",
   biasa: "#8a8a8a", // hitam = negara yang disorot, abu-abu = negara lain, di semua chart
   arahan: "#4d4d4d", // negara pembanding, atau negara lain yang sedang ditunjuk kursor: tetap abu-abu, hanya lebih tua
@@ -314,7 +314,7 @@ const WARNA = {
   naik: "#1f5f8b", // merah = menyusut, biru = tumbuh, hanya untuk pertumbuhan PDB
   luar: "#e6e0d4",
   arsir: "#f3eee3",
-  garis: "#d8d0c0", // wilayah di luar enam negara, latar yang diarsir, dan garis bantu
+  garis: "#e0d9cb", // wilayah di luar enam negara, latar yang diarsir, dan garis bantu
   pertanian: "#2f6b2f",
   industri: "#c07e00",
   jasa: "#8e5ba6", // hanya di donat, tetap bisa dibedakan saat buta warna

@@ -75,6 +75,8 @@ async function ambilKelompok(daftar, batasWaktu) {
 async function perbaruiDariApi() {
   const status = document.getElementById("status-data");
   const utama = await ambilKelompok(INDIKATOR, 8000);
+  if (status?.parentElement)
+    status.parentElement.dataset.api = utama ? "ok" : "cadangan";
   status.textContent = utama
     ? "Diambil langsung dari API World Bank"
     : "API tidak tersedia, memakai data tersimpan 28 Desember 2026";

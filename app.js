@@ -152,6 +152,25 @@ const kpiTampil = Object.fromEntries(KPI.map((k) => [k.nama, 0]));
 
 let kpiTerlihat = tanpaGerak || !window.IntersectionObserver; // count-up menunggu sampai kartunya terlihat
 
+function setNadaKpi(id, teks, sedangBanding) {
+  const target = el(id);
+  if (!target) return;
+  if (sedangBanding || !teks) {
+    target.removeAttribute("data-nada");
+    return;
+  }
+  const t = teks.toLowerCase();
+  if (t.includes("membaik") || t.includes("kembali tumbuh") || t.includes("lebih cepat")) {
+    target.dataset.nada = "baik";
+  } else if (t.includes("memburuk") || t.includes("menyusut")) {
+    target.dataset.nada = "buruk";
+  } else if (t.includes("belum pulih") || t.includes("lebih lambat") || t.includes("catatan data")) {
+    target.dataset.nada = "peringatan";
+  } else {
+    target.dataset.nada = "netral";
+  }
+}
+
 function perbaruiKpi(jeda) {
   const y = Math.round(tahun);
   let masihBergerak = false;
@@ -169,6 +188,7 @@ function perbaruiKpi(jeda) {
     tulisTeks(`kpi-${k.nama}`, k.tulis(kpiTampil[k.nama]));
     tulisTeks(`kpi-${k.nama}-ubah`, ubah);
     tulisTeks(`kpi-${k.nama}-arti`, arti);
+    setNadaKpi(`kpi-${k.nama}-arti`, arti, Boolean(pembanding));
   });
   return masihBergerak;
 }
@@ -272,27 +292,34 @@ function gambarUlang() {
   }
 }
 
+function setTombolPutar(mode, label) {
+  const btn = el("putar");
+  btn.dataset.mode = mode;
+  el("putar-teks").textContent = label;
+}
+
 function mulaiPutar(dari) {
   sudahDipakai = true;
   posisiPutar = tahun = dari;
   tahan = 0;
   tujuan = null;
   berputar = true;
-  el("putar").textContent = "Jeda";
+  setTombolPutar("jeda", "Jeda");
   gambarUlang();
 }
 
 function berhenti() {
   berputar = false;
   tujuan = Math.round(tahun);
-  el("putar").textContent = tujuan >= TAHUN_AKHIR ? "Ulangi" : "Putar";
+  const selesai = tujuan >= TAHUN_AKHIR;
+  setTombolPutar(selesai ? "ulangi" : "putar", selesai ? "Ulangi" : "Putar");
 }
 
 function keTahun(y) {
   berputar = false;
   sudahDipakai = true;
   tujuan = Math.max(TAHUN_AWAL, Math.min(TAHUN_AKHIR, y));
-  el("putar").textContent = "Putar";
+  setTombolPutar("putar", "Putar");
   gambarUlang();
 }
 
@@ -333,7 +360,7 @@ function perbaruiPilihan() {
 el("putar").addEventListener("click", putarAtauJeda);
 el("kecepatan").addEventListener("click", () => {
   kecepatan = KECEPATAN[(KECEPATAN.indexOf(kecepatan) + 1) % KECEPATAN.length];
-  el("kecepatan").textContent =
+  el("kecepatan-teks").textContent =
     `${angka(kecepatan, kecepatan % 1 ? 1 : 0)}\u00d7`;
 });
 // Menyentuh slider saat diputar: putaran berhenti dulu di tahun bulat, baru slidernya digeser.
