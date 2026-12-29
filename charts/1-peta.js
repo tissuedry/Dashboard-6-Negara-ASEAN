@@ -23,8 +23,8 @@ const LABEL_PETA = {
 // Di layar HP namanya disingkat jadi satu baris, sehingga tiga negara butuh posisi sendiri.
 const LABEL_HP = {
   ...LABEL_PETA,
-  IDN: [455, 562, "middle"],
-  MYS: [218, 392, "end"],
+  IDN: [425, 578, "middle"],
+  MYS: [204, 388, "end"],
   SGP: [268, 352, "start"], // agak ke kiri, supaya tidak menyentuh ujung utara Kalimantan
 };
 const JARI_SGP = 12; // Singapura terlalu kecil untuk terlihat, jadi digambar sebagai lingkaran kecil
@@ -184,7 +184,7 @@ daftarkan("peta", () => {
       bentuk[k].setAttribute("aria-label", isiTooltip(k)); // dibacakan oleh pembaca layar
       bentuk[k].setAttribute("aria-pressed", k === sorot);
       const [asal, y, rata] = (sempit ? LABEL_HP : LABEL_PETA)[k];
-      const x = sempit && rata === "end" ? Math.max(asal, 76 / skala) : asal; // di HP sempit, nama Malaysia digeser supaya tidak terpotong tepi peta
+      const x = sempit && rata === "end" ? Math.max(asal, 78 / skala) : asal; // di HP sempit, nama Malaysia digeser secukupnya agar tidak terpotong tepi kiri peta
       const teks = bertanda(nilai("pertumbuhan", k, tahun));
       label[k].setAttribute("x", x);
       label[k].setAttribute("y", y);

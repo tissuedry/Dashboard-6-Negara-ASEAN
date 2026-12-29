@@ -454,6 +454,30 @@ a:hover {
   color: var(--arahan);
   font-weight: 700;
 }
+#hapus-pembanding {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #c9c1b0;
+  border-radius: var(--radius);
+  background: var(--kertas);
+  color: var(--redup);
+  flex: none;
+}
+#hapus-pembanding[hidden] {
+  display: none;
+}
+#hapus-pembanding svg {
+  width: 15px;
+  height: 15px;
+}
+#hapus-pembanding:hover {
+  border-color: var(--tinta);
+  background: var(--redam);
+  color: var(--tinta);
+}
 
 /* Kartu KPI: satu lajur bersih bergaris tipis, dengan ikon kecil di sebelah label */
 #kpi {
@@ -1020,6 +1044,16 @@ summary:hover {
 
 .gulir {
   overflow-x: auto;
+}
+.petunjuk-gulir {
+  display: none;
+  margin: 2px 0 8px;
+  font-weight: 600;
+}
+@media (max-width: 1180px) {
+  .petunjuk-gulir {
+    display: block;
+  }
 }
 #catatan-data ul {
   display: grid;

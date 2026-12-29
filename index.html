@@ -141,6 +141,15 @@
             ><span class="vs">vs</span>
             <select id="pembanding" aria-label="Bandingkan dengan"></select
           ></label>
+          <button
+            id="hapus-pembanding"
+            type="button"
+            title="Hapus negara pembanding"
+            aria-label="Hapus negara pembanding"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
         </div>
       </div>
     </div>
@@ -384,6 +393,9 @@
           <span>Lihat tabel angka</span>
           <svg class="ikon-panah" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
+        <p class="catatan petunjuk-gulir" aria-hidden="true">
+          Geser tabel ke samping &rarr;
+        </p>
         <div
           class="gulir"
           tabindex="0"
