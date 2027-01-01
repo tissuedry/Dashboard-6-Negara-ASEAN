@@ -376,9 +376,9 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
         ctx,
         [
           ["Merah", true, WARNA.turun],
-          [" = menyusut, "],
-          ["biru", true, WARNA.naik],
-          [" = tumbuh"],
+          [" = menyusut, ", false],
+          ["Hijau", true, WARNA.naik],
+          [" = tumbuh", false],
         ],
         K.x + lebarTahun + 12,
         p.y - (sempit ? 9 : 13),

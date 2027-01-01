@@ -305,6 +305,21 @@ h1 {
   font-size: 16px;
   text-wrap: balance;
 }
+.status-pil {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 2px 10px;
+  border: 1px solid var(--garis);
+  border-radius: 999px;
+  background: var(--kertas);
+  color: var(--redup);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.status-pil.live {
+  border-color: rgba(15, 118, 110, 0.35);
+  color: var(--naik);
+}
 #pil-negara {
   display: flex;
   flex-wrap: wrap;
@@ -1014,6 +1029,12 @@ summary {
 .gulir {
   overflow-x: auto;
 }
+.petunjuk-tabel {
+  display: none;
+  margin-bottom: 6px;
+  color: var(--redup);
+  font-size: 13px;
+}
 #catatan-data ul {
   display: grid;
   gap: 10px;
@@ -1118,6 +1139,19 @@ tbody .pembanding td {
   /* Angka tahun berdenyut sekali saat Putar berhenti sejenak di 2020 */
   #tahun.tahan {
     animation: denyut 0.7s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .petunjuk-gulir {
+    animation: none;
+  }
+  #peta .negara,
+  #peta-tooltip,
+  #cerita-tooltip,
+  .kartu,
+  #kpi li,
+  main section {
+    transition: none !important;
   }
 }
 
@@ -1318,6 +1352,9 @@ tbody .pembanding td {
   #kotak-sektor,
   #kotak-pengangguran {
     grid-column: span 6;
+  }
+  .petunjuk-tabel {
+    display: block;
   }
 }
 /* Cerita di tablet dan HP: chart di atas, kartu di bawah */
