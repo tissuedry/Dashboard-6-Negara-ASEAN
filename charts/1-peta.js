@@ -72,38 +72,61 @@ daftarkan("peta", () => {
 
   // ---------- Tooltip ----------
   const kotak = document.getElementById("peta-tooltip");
+  kotak.hidden = false;
   let kodeTooltip = null; // negara yang tooltip-nya sedang terbuka
+  let jedaTutup = null;
   let tahunBulat = TAHUN_AWAL,
     disorot = "IDN";
-  const isiTooltip = (k) =>
+  const teksAkses = (k) =>
     [
       `${NEGARA[k]}, ${tahunBulat}`,
       `Pertumbuhan PDB ${bertanda(DATA.pertumbuhan[k][tahunBulat - TAHUN_AWAL])}`,
       ...bandingkan("pertumbuhan", k, acuanUntuk(k, disorot), tahunBulat),
-    ].join("\n");
+    ].join(" — ");
+
+  const isiTooltipHTML = (k) => {
+    const val = DATA.pertumbuhan[k][tahunBulat - TAHUN_AWAL];
+    const kelasNilai = val < 0 ? "turun" : "naik";
+    const beda = bandingkan("pertumbuhan", k, acuanUntuk(k, disorot), tahunBulat);
+    return `
+      <div class="tip-kepala"><strong>${NEGARA[k]}</strong><span>${tahunBulat}</span></div>
+      <div class="tip-nilai ${kelasNilai}">PDB ${bertanda(val)}</div>
+      ${beda.length ? `<div class="tip-banding">${beda.join(" ")}</div>` : ""}
+    `;
+  };
 
   // Tanpa posisi kursor (keyboard), tooltip muncul di tengah negaranya.
   function bukaTooltip(k, kursor) {
-    kodeTooltip = k;
-    arahkan(k);
-    kotak.textContent = isiTooltip(k);
-    kotak.hidden = false;
+    clearTimeout(jedaTutup);
+    if (kodeTooltip !== k) {
+      kodeTooltip = k;
+      arahkan(k);
+      svg.classList.add("ada-arahan");
+      kotak.innerHTML = isiTooltipHTML(k);
+    }
+    kotak.classList.add("aktif");
     const wadah = kotak.parentElement.getBoundingClientRect();
     const b = bentuk[k].getBoundingClientRect();
     const x = (kursor ? kursor.clientX : b.left + b.width / 2) - wadah.left;
     const y = (kursor ? kursor.clientY : b.top + b.height / 2) - wadah.top;
     const kiri = Math.max(
-      0,
-      Math.min(wadah.width - kotak.offsetWidth, x - kotak.offsetWidth / 2),
+      4,
+      Math.min(wadah.width - kotak.offsetWidth - 4, x - kotak.offsetWidth / 2),
     ); // jangan keluar dari peta
-    const atas = y - kotak.offsetHeight - 14;
+    const atas = y - kotak.offsetHeight - 16;
     kotak.style.left = `${kiri}px`;
-    kotak.style.top = `${atas < 0 ? y + 18 : atas}px`;
+    kotak.style.top = `${atas < 4 ? y + 18 : atas}px`;
   }
-  function tutupTooltip() {
-    kodeTooltip = null;
-    kotak.hidden = true;
-    arahkan(null);
+  function tutupTooltip(segera = false) {
+    clearTimeout(jedaTutup);
+    const jalankan = () => {
+      kodeTooltip = null;
+      kotak.classList.remove("aktif");
+      svg.classList.remove("ada-arahan");
+      arahkan(null);
+    };
+    if (segera) jalankan();
+    else jedaTutup = setTimeout(jalankan, 50);
   }
 
   const kodeDari = (e) =>
@@ -114,10 +137,10 @@ daftarkan("peta", () => {
   svg.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     if (kodeDari(e)) bukaTooltip(kodeDari(e), e);
-    else tutupTooltip();
+    else tutupTooltip(false);
   });
   svg.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse") tutupTooltip();
+    if (e.pointerType === "mouse") tutupTooltip(false);
   });
   // Klik atau sentuhan: sorot negaranya. Di layar sentuh, tooltip tetap terbuka sampai menyentuh tempat lain.
   svg.addEventListener("click", (e) => {
@@ -128,7 +151,7 @@ daftarkan("peta", () => {
     }
   });
   document.addEventListener("pointerdown", (e) => {
-    if (!svg.contains(e.target) || !kodeDari(e)) tutupTooltip();
+    if (!svg.contains(e.target) || !kodeDari(e)) tutupTooltip(true);
   });
 
   // Legenda memakai rumus yang sama dengan peta, dari -10% sampai 10%, supaya warnanya persis cocok.
@@ -156,7 +179,7 @@ daftarkan("peta", () => {
     kotakPesan.style.opacity = pesan;
     if (pesan)
       kotakPesan.textContent = `${KODE.filter((k) => DATA.pertumbuhan[k][2020 - TAHUN_AWAL] < 0).length} dari 6 ekonomi menyusut`;
-    if (kodeTooltip) kotak.textContent = isiTooltip(kodeTooltip); // ikut berubah saat Putar berjalan
+    if (kodeTooltip) kotak.innerHTML = isiTooltipHTML(kodeTooltip); // ikut berubah saat Putar berjalan
 
     KODE.forEach((k) => {
       const v = nilai("pertumbuhan", k, tahun);
@@ -181,7 +204,7 @@ daftarkan("peta", () => {
     if (kunci === kunciLalu) return;
     kunciLalu = kunci;
     KODE.forEach((k) => {
-      bentuk[k].setAttribute("aria-label", isiTooltip(k)); // dibacakan oleh pembaca layar
+      bentuk[k].setAttribute("aria-label", teksAkses(k)); // dibacakan oleh pembaca layar
       bentuk[k].setAttribute("aria-pressed", k === sorot);
       const [asal, y, rata] = (sempit ? LABEL_HP : LABEL_PETA)[k];
       const x = sempit && rata === "end" ? Math.max(asal, 76 / skala) : asal; // di HP sempit, nama Malaysia digeser supaya tidak terpotong tepi peta

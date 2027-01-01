@@ -53,6 +53,7 @@
               <button id="mulai-cerita" type="button">Mulai cerita</button>
               <a href="#dasbor">Langsung ke dashboard</a>
             </p>
+            <p class="petunjuk-gulir" aria-hidden="true">Gulir untuk lanjut ↓</p>
           </div>
         </header>
       </div>
@@ -64,6 +65,7 @@
         Putar tahunnya, atau klik negara di peta dan chart mana pun. Pilih
         negara kedua untuk membandingkannya.
       </p>
+      <div id="pil-negara" role="group" aria-label="Pilih cepat negara"></div>
     </div>
 
     <div id="kontrol">
@@ -124,10 +126,36 @@
             ><span>Sorot negara</span>
             <select id="negara" aria-label="Sorot negara"></select
           ></label>
+          <button
+            id="tukar-negara"
+            type="button"
+            title="Tukar negara sorotan dan pembanding"
+            aria-label="Tukar negara sorotan dan pembanding"
+            hidden
+          >
+            ⇄
+          </button>
           <label for="pembanding"
             ><span class="vs">vs</span>
             <select id="pembanding" aria-label="Bandingkan dengan"></select
           ></label>
+          <button
+            id="hapus-pembanding"
+            type="button"
+            title="Hapus pembanding"
+            aria-label="Hapus negara pembanding"
+            hidden
+          >
+            ×
+          </button>
+          <button
+            id="tema-tombol"
+            type="button"
+            title="Ganti mode terang/gelap"
+            aria-label="Ganti mode terang atau gelap"
+          >
+            ☾
+          </button>
         </div>
       </div>
     </div>

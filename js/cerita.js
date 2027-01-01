@@ -207,18 +207,26 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
   // Kotak tempat chart digambar: di kanan kartu pada laptop, di atas kartu pada HP.
   function kotak() {
     const peta = kini().susunan === "peta";
-    if (hp && !peta) return { x: 46, y: 64, w: W - 60, h: H * 0.5 - 60 };
+    const kartuAktif =
+      document.querySelector(".langkah.aktif .kartu") ||
+      el("cerita-langkah").lastElementChild.firstElementChild;
+    const tinggiKartu = kartuAktif ? kartuAktif.offsetHeight : 160;
+    if (hp && !peta) {
+      const w = W - 64;
+      const barisan = 64 + Math.ceil(titik.length / titikPerBaris({ w })) * 5;
+      const h = Math.max(200, H - 56 - tinggiKartu - 30 - barisan);
+      return { x: 46, y: 56, w, h };
+    }
     if (hp) {
       // Peta pembuka langsung di bawah teksnya, peta penutup di tengah ruang kosong di atas kartunya.
-      const kartu = el("cerita-langkah").lastElementChild.firstElementChild;
       const y = nomor
         ? 44
         : teksPembuka.offsetTop +
           teksPembuka.offsetHeight +
-          (W < 640 ? 44 : 62); // sisakan tempat untuk tahunnya
-      const sisa = nomor ? H - 84 - kartu.offsetHeight : H * 0.985 - y;
-      const h = nomor ? sisa : Math.min(sisa, (W - 24) * 0.72 + 110); // cukup setinggi petanya, supaya tidak ada celah di atasnya
-      return { x: 12, y: y + (sisa - h) * 0.3, w: W - 24, h };
+          (W < 640 ? 28 : 44); // sisakan tempat untuk tahunnya
+      const sisa = nomor ? H - 72 - tinggiKartu : H * 0.985 - y;
+      const h = nomor ? sisa : Math.min(sisa, (W - 24) * 0.72 + 100); // cukup setinggi petanya, supaya tidak ada celah di atasnya
+      return { x: 12, y: y + (sisa - h) * 0.25, w: W - 24, h };
     }
     const kiri = Math.max((W - 1240) / 2 + Math.max(16, W * 0.03), 16);
     const kanan = W - Math.max((W - 1240) / 2, 0) - 56;
@@ -467,7 +475,7 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
     });
     ctx.restore();
     return () => {
-      tulis(ctx, s.judul, hp ? 16 : K.x, K.y - 26, true);
+      tulis(ctx, s.judul, hp ? W / 2 : K.x, K.y - 26, true, hp ? "center" : "left");
       // Ditulis di kanan bawah, karena titik 2020 ada di kiri bawah.
       if (s.arsir)
         tulis(
@@ -572,14 +580,20 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
       ctx.arc(t.x, t.y, Math.max(0, t.r), 0, 2 * Math.PI);
       ctx.fill();
     });
-    // Titik yang sedang ditunjuk diberi lingkaran.
-    if (ditunjuk) {
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = WARNA.tinta;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(ditunjuk.x, ditunjuk.y, ditunjuk.r + 4, 0, 2 * Math.PI);
-      ctx.stroke();
+    // Titik yang sedang ditunjuk diberi lingkaran halus.
+    if (ditunjuk || cincin > 0.02) {
+      const target = ditunjuk ? 1 : 0;
+      cincin += (target - cincin) * (jeda === Infinity ? 1 : 1 - Math.exp(-jeda / 45));
+      if (Math.abs(target - cincin) > 0.01) bergerak = true;
+      const t = ditunjuk || terakhirDitunjuk;
+      if (t && cincin > 0.02) {
+        ctx.globalAlpha = cincin;
+        ctx.strokeStyle = WARNA.sorot;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.r + 2 + cincin * 3, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
     }
     ctx.globalAlpha = latar;
     gambarLabel();
@@ -605,19 +619,27 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
   }
 
   // ---------- Tooltip titik ----------
-  let ditunjuk = null;
-  function isiTooltip(t) {
-    const baris = [
-      `${NEGARA[t.kode]}, ${t.tahun}`,
-      `${INFO[t.nama].judul} ${INFO[t.nama].tulis(angkaTahun(t.nama, t.kode, t.tahun))}`,
-    ];
-    if (kini().sumbu === "ukuran" && terpakai(t, kini()))
-      baris.push(
-        `Ukuran ekonomi ${angka(ukuranEkonomi(t.kode, t.tahun))} (2019 = 100)`,
-      );
-    return baris.join("\n");
+  let ditunjuk = null,
+    terakhirDitunjuk = null,
+    cincin = 0,
+    jedaLepas = null;
+  tip.hidden = false;
+  function isiTooltipHTML(t) {
+    const val = angkaTahun(t.nama, t.kode, t.tahun);
+    const kelas =
+      t.nama === "pertumbuhan" ? (val < 0 ? "turun" : "naik") : "netral";
+    const sub =
+      kini().sumbu === "ukuran" && terpakai(t, kini())
+        ? `<div class="tip-banding">Ukuran ekonomi ${angka(ukuranEkonomi(t.kode, t.tahun))} (2019 = 100)</div>`
+        : "";
+    return `
+      <div class="tip-kepala"><strong>${NEGARA[t.kode]}</strong><span>${t.tahun}</span></div>
+      <div class="tip-nilai ${kelas}">${INFO[t.nama].judul}: ${INFO[t.nama].tulis(val)}</div>
+      ${sub}
+    `;
   }
   function tunjuk(e) {
+    clearTimeout(jedaLepas);
     const b = kanvas.getBoundingClientRect(),
       x = e.clientX - b.left,
       y = e.clientY - b.top;
@@ -630,22 +652,30 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
         baru = t;
       }
     });
+    if (!baru) {
+      lepas(false);
+      return;
+    }
     if (baru === ditunjuk) return;
     ditunjuk = baru;
-    tip.hidden = !baru;
-    if (baru) {
-      tip.textContent = isiTooltip(baru);
-      tip.style.left = `${Math.max(4, Math.min(W - tip.offsetWidth - 4, baru.x - tip.offsetWidth / 2))}px`;
-      tip.style.top = `${baru.y - tip.offsetHeight - 14 < 0 ? baru.y + 16 : baru.y - tip.offsetHeight - 14}px`;
-    }
+    terakhirDitunjuk = baru;
+    tip.innerHTML = isiTooltipHTML(baru);
+    tip.style.left = `${Math.max(4, Math.min(W - tip.offsetWidth - 4, baru.x - tip.offsetWidth / 2))}px`;
+    tip.style.top = `${baru.y - tip.offsetHeight - 14 < 0 ? baru.y + 16 : baru.y - tip.offsetHeight - 14}px`;
+    tip.classList.add("aktif");
     bangunkanCerita();
   }
-  const lepas = () => {
-    if (ditunjuk) {
-      ditunjuk = null;
-      tip.hidden = true;
-      bangunkanCerita();
-    }
+  const lepas = (segera = true) => {
+    clearTimeout(jedaLepas);
+    const jalankan = () => {
+      if (ditunjuk) {
+        ditunjuk = null;
+        tip.classList.remove("aktif");
+        bangunkanCerita();
+      }
+    };
+    if (segera) jalankan();
+    else jedaLepas = setTimeout(jalankan, 50);
   };
   // Didengarkan di seluruh bagian cerita, karena lapisan teks berada di atas canvas.
   el("cerita").addEventListener("pointermove", (e) => {
@@ -670,10 +700,11 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
     ).join(""),
   );
   const semuaLangkah = [...document.querySelectorAll(".langkah")];
+  const labelNav = ["Pembuka", "2020: Menyusut", "Pemulihan", "Harapan hidup", "Peta 2024"];
   el("cerita-nav").innerHTML = semuaLangkah
     .map(
       (_, i) =>
-        `<button type="button" aria-label="${i ? CERITA[i - 1].judul : "Pembuka"}"></button>`,
+        `<button type="button" data-label="${labelNav[i] ?? `Langkah ${i + 1}`}" aria-label="${i ? CERITA[i - 1].judul : "Pembuka"}"></button>`,
     )
     .join("");
   const tombolNav = [...el("cerita-nav").children];
