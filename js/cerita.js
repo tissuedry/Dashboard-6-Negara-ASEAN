@@ -32,17 +32,27 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
   const PEMBUKA = { susunan: "peta", tahun: 2020 };
   const CERITA = [
     {
-      judul: "Filipina jatuh terdalam, Vietnam tetap tumbuh",
+      judul: "Filipina jatuh paling dalam, Vietnam hanya melambat",
       susunan: "garis",
       sumbu: "pertumbuhan",
       dari: 2015,
       sampai: 2020,
       fokus: 2020,
-      teks: () =>
-        `2020: Filipina menyusut ${angka(Math.abs(angkaTahun("pertumbuhan", "PHL", 2020)), 2)}%, sementara Vietnam masih tumbuh ${angka(Math.abs(angkaTahun("pertumbuhan", "VNM", 2020)), 2)}%.`,
+      teks: () => {
+        const selaluTumbuh = (k) =>
+          [2015, 2016, 2017, 2018, 2019].every(
+            (y) => angkaTahun("pertumbuhan", k, y) > 0,
+          );
+        const laju = (k, y) =>
+          `${angka(Math.abs(angkaTahun("pertumbuhan", k, y)), 2)}%`;
+        return `Dari 2015 sampai 2019 ${berapaNegara(selaluTumbuh)} tumbuh. Pada 2020 ekonomi Filipina menyusut ${laju("PHL", 2020)}. Vietnam masih tumbuh ${laju(
+          "VNM",
+          2020,
+        )}, melambat dari ${laju("VNM", 2019)}.`;
+      },
     },
     {
-      judul: "Tumbuh lagi, tapi belum pulih",
+      judul: "Tumbuh lagi, tetapi belum semua pulih",
       susunan: "garis",
       sumbu: "ukuran",
       dari: 2019,
@@ -51,11 +61,13 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
       // rata kiri, karena garis Thailand datang dari kiri bawah
       catat: () => [
         tahunPulih("THA"),
-        `Pulih ${tahunPulih("THA")}`,
+        `Kembali pada ${tahunPulih("THA")}`,
         "left",
       ],
       teks: () =>
-        `Ekonomi ${daftarNama(belumPulih(2021))} baru kembali ke level 2019 setelah 2021 (Thailand paling akhir: ${tahunPulih("THA")}).`,
+        `Pada 2021 ${berapaNegara((k) => angkaTahun("pertumbuhan", k, 2021) > 0)} tumbuh, tetapi ekonomi ${daftarNama(
+          belumPulih(2021),
+        )} belum sebesar 2019. Thailand baru mencapainya pada ${tahunPulih("THA")}.`,
     },
     {
       judul: "Harapan hidup ikut turun",
@@ -66,10 +78,13 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
       negara: "PHL",
       catat: () => [
         2021,
-        `${angka(angkaTahun("harapanHidup", "PHL", 2021), 2)} thn`,
+        `${angka(angkaTahun("harapanHidup", "PHL", 2021), 2)} tahun`,
       ],
       teks: () =>
-        `2021: ${berapaNegara((k) => selisih("harapanHidup", k, 2021, 2019) < 0)} turun di bawah 2019. Filipina turun ke ${angka(angkaTahun("harapanHidup", "PHL", 2021), 2)} tahun.`,
+        `Pada 2021, harapan hidup di ${berapaNegara((k) => selisih("harapanHidup", k, 2021, 2019) < 0)} lebih rendah daripada 2019. Filipina: ${angka(
+          angkaTahun("harapanHidup", "PHL", 2019),
+          2,
+        )} menjadi ${angka(angkaTahun("harapanHidup", "PHL", 2021), 2)} tahun.`,
     },
     {
       judul: "Sekarang giliran Anda",
@@ -77,7 +92,7 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
       tahun: 2024,
       tombol: true,
       teks: () =>
-        `2024: ${berapaNegara((k) => angkaTahun("pertumbuhan", k, 2024) > 0)} tumbuh. Pilih negara & geser tahunnya.`,
+        `Pada 2024, ekonomi ${berapaNegara((k) => angkaTahun("pertumbuhan", k, 2024) > 0)} tumbuh. Pilih negara, geser tahunnya, dan cari cerita Anda sendiri.`,
     },
   ];
 
@@ -192,18 +207,26 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
   // Kotak tempat chart digambar: di kanan kartu pada laptop, di atas kartu pada HP.
   function kotak() {
     const peta = kini().susunan === "peta";
-    if (hp && !peta) return { x: 46, y: 64, w: W - 60, h: H * 0.5 - 60 };
+    const kartuAktif =
+      document.querySelector(".langkah.aktif .kartu") ||
+      el("cerita-langkah").lastElementChild.firstElementChild;
+    const tinggiKartu = kartuAktif ? kartuAktif.offsetHeight : 160;
+    if (hp && !peta) {
+      const w = W - 64;
+      const barisan = 64 + Math.ceil(titik.length / titikPerBaris({ w })) * 5;
+      const h = Math.max(200, H - 56 - tinggiKartu - 30 - barisan);
+      return { x: 46, y: 56, w, h };
+    }
     if (hp) {
       // Peta pembuka langsung di bawah teksnya, peta penutup di tengah ruang kosong di atas kartunya.
-      const kartu = el("cerita-langkah").lastElementChild.firstElementChild;
       const y = nomor
         ? 44
         : teksPembuka.offsetTop +
           teksPembuka.offsetHeight +
-          (W < 640 ? 44 : 62); // sisakan tempat untuk tahunnya
-      const sisa = nomor ? H - 84 - kartu.offsetHeight : H * 0.985 - y;
-      const h = nomor ? sisa : Math.min(sisa, (W - 24) * 0.72 + 110); // cukup setinggi petanya, supaya tidak ada celah di atasnya
-      return { x: 12, y: y + (sisa - h) * 0.3, w: W - 24, h };
+          (W < 640 ? 28 : 44); // sisakan tempat untuk tahunnya
+      const sisa = nomor ? H - 72 - tinggiKartu : H * 0.985 - y;
+      const h = nomor ? sisa : Math.min(sisa, (W - 24) * 0.72 + 100); // cukup setinggi petanya, supaya tidak ada celah di atasnya
+      return { x: 12, y: y + (sisa - h) * 0.25, w: W - 24, h };
     }
     const kiri = Math.max((W - 1240) / 2 + Math.max(16, W * 0.03), 16);
     const kanan = W - Math.max((W - 1240) / 2, 0) - 56;
@@ -452,7 +475,7 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
     });
     ctx.restore();
     return () => {
-      tulis(ctx, s.judul, hp ? 16 : K.x, K.y - 26, true);
+      tulis(ctx, s.judul, hp ? W / 2 : K.x, K.y - 26, true, hp ? "center" : "left");
       // Ditulis di kanan bawah, karena titik 2020 ada di kiri bawah.
       if (s.arsir)
         tulis(
@@ -601,16 +624,19 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
     cincin = 0,
     jedaLepas = null;
   tip.hidden = false;
-  function isiTooltip(t) {
-    const baris = [
-      `${NEGARA[t.kode]}, ${t.tahun}`,
-      `${INFO[t.nama].judul} ${INFO[t.nama].tulis(angkaTahun(t.nama, t.kode, t.tahun))}`,
-    ];
-    if (kini().sumbu === "ukuran" && terpakai(t, kini()))
-      baris.push(
-        `Ukuran ekonomi ${angka(ukuranEkonomi(t.kode, t.tahun))} (2019 = 100)`,
-      );
-    return baris.join("\n");
+  function isiTooltipHTML(t) {
+    const val = angkaTahun(t.nama, t.kode, t.tahun);
+    const kelas =
+      t.nama === "pertumbuhan" ? (val < 0 ? "turun" : "naik") : "netral";
+    const sub =
+      kini().sumbu === "ukuran" && terpakai(t, kini())
+        ? `<div class="tip-banding">Ukuran ekonomi ${angka(ukuranEkonomi(t.kode, t.tahun))} (2019 = 100)</div>`
+        : "";
+    return `
+      <div class="tip-kepala"><strong>${NEGARA[t.kode]}</strong><span>${t.tahun}</span></div>
+      <div class="tip-nilai ${kelas}">${INFO[t.nama].judul}: ${INFO[t.nama].tulis(val)}</div>
+      ${sub}
+    `;
   }
   function tunjuk(e) {
     clearTimeout(jedaLepas);
@@ -633,7 +659,7 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
     if (baru === ditunjuk) return;
     ditunjuk = baru;
     terakhirDitunjuk = baru;
-    tip.textContent = isiTooltip(baru);
+    tip.innerHTML = isiTooltipHTML(baru);
     tip.style.left = `${Math.max(4, Math.min(W - tip.offsetWidth - 4, baru.x - tip.offsetWidth / 2))}px`;
     tip.style.top = `${baru.y - tip.offsetHeight - 14 < 0 ? baru.y + 16 : baru.y - tip.offsetHeight - 14}px`;
     tip.classList.add("aktif");
@@ -674,10 +700,11 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
     ).join(""),
   );
   const semuaLangkah = [...document.querySelectorAll(".langkah")];
+  const labelNav = ["Pembuka", "2020: Menyusut", "Pemulihan", "Harapan hidup", "Peta 2024"];
   el("cerita-nav").innerHTML = semuaLangkah
     .map(
       (_, i) =>
-        `<button type="button" aria-label="${i ? CERITA[i - 1].judul : "Pembuka"}"></button>`,
+        `<button type="button" data-label="${labelNav[i] ?? `Langkah ${i + 1}`}" aria-label="${i ? CERITA[i - 1].judul : "Pembuka"}"></button>`,
     )
     .join("");
   const tombolNav = [...el("cerita-nav").children];

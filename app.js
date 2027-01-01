@@ -155,10 +155,13 @@ let kpiTerlihat = tanpaGerak || !window.IntersectionObserver; // count-up menung
 function perbaruiKpi(jeda) {
   const y = Math.round(tahun);
   let masihBergerak = false;
-  tulisTeks(
-    "kpi-judul",
-    `${NEGARA[sorot]}${pembanding ? ` vs ${NEGARA[pembanding]}` : ""}, ${y}`,
-  );
+  const judulKpi = el("kpi-judul");
+  if (judulKpi) {
+    const html = pembanding
+      ? `<span class="titik-sorot"></span>${NEGARA[sorot]} <span class="vs-kpi">vs</span> <span class="titik-banding"></span>${NEGARA[pembanding]}, ${y}`
+      : `<span class="titik-sorot"></span>${NEGARA[sorot]}, ${y}`;
+    if (judulKpi.innerHTML !== html) judulKpi.innerHTML = html;
+  }
   KPI.forEach((k) => {
     const { ubah, arti } = pembanding
       ? teksPembanding(k, sorot, pembanding, y)
@@ -328,6 +331,13 @@ function perbaruiPilihan() {
   });
   el("kontrol").classList.toggle("dibandingkan", Boolean(pembanding));
   el("tukar-negara").hidden = !pembanding;
+  el("hapus-pembanding").hidden = !pembanding;
+  document.querySelectorAll("#pil-negara button").forEach((b) => {
+    const k = b.dataset.kode;
+    b.classList.toggle("aktif", k === sorot);
+    b.classList.toggle("pembanding", k === pembanding);
+    b.setAttribute("aria-pressed", k === sorot);
+  });
   gambarUlang();
 }
 
@@ -363,6 +373,47 @@ el("pembanding").addEventListener("change", (e) =>
 el("tukar-negara").addEventListener("click", () => {
   if (pembanding) pilihNegara(pembanding);
 });
+el("hapus-pembanding").addEventListener("click", () => pilihPembanding(null));
+
+// Pil cepat enam negara di atas kontrol. Klik = sorot, Shift+Klik = bandingkan.
+const pilNegara = el("pil-negara");
+if (pilNegara) {
+  pilNegara.innerHTML = KODE.map(
+    (k) =>
+      `<button type="button" data-kode="${k}" title="${NEGARA[k]} (Shift+klik untuk bandingkan)">${k} <span>${NEGARA[k]}</span></button>`,
+  ).join("");
+  pilNegara.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-kode]");
+    if (!btn) return;
+    if (e.shiftKey) pilihPembanding(btn.dataset.kode);
+    else pilihNegara(btn.dataset.kode);
+  });
+}
+
+// Mode terang / gelap untuk presentasi.
+const tombolTema = el("tema-tombol");
+function aturTema(gelap) {
+  document.documentElement.dataset.tema = gelap ? "gelap" : "";
+  terapkanTemaWarna(gelap);
+  if (tombolTema) {
+    tombolTema.textContent = gelap ? "☀" : "☾";
+    tombolTema.setAttribute("aria-pressed", gelap);
+  }
+  try {
+    localStorage.setItem("tema-asean", gelap ? "gelap" : "terang");
+  } catch {}
+}
+try {
+  if (localStorage.getItem("tema-asean") === "gelap") aturTema(true);
+} catch {}
+if (tombolTema) {
+  tombolTema.addEventListener("click", () => {
+    const gelap = document.documentElement.dataset.tema !== "gelap";
+    aturTema(gelap);
+    gambarUlang();
+    if (typeof bangunkanCerita === "function") bangunkanCerita();
+  });
+}
 perbaruiPilihan();
 
 // Pintasan ke tahun kunci: 2019 sebelum pandemi, 2020 pandemi, 2024 terbaru.

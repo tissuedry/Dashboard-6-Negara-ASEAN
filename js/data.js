@@ -302,23 +302,46 @@ const DATA = {
 let versiData = 1; // bertambah saat data dari API masuk, supaya semua kalimat dan tabel dihitung ulang
 
 // Satu warna satu arti. Warna yang sama juga ada di bagian :root pada style.css.
-const WARNA = {
-  tinta: "#0f172a",
-  redup: "#475569",
-  kertas: "#ffffff", // permukaan kartu & kanvas
-  sorot: "#1d4ed8", // biru kobalt = negara yang disorot
-  biasa: "#94a3b8", // abu-abu slate = negara lain
-  arahan: "#d97706", // emas/amber = negara pembanding & hover
-  turun: "#e11d48", // merah rose = menyusut
-  netral: "#f1f5f9",
-  naik: "#0d9488", // teal zamrud = tumbuh
-  luar: "#e2e8f0",
-  arsir: "#f1f5f9",
-  garis: "#e2e8f0",
-  pertanian: "#15803d",
-  industri: "#d97706",
-  jasa: "#6d28d9", // tetap bisa dibedakan saat buta warna
+const TEMA_WARNA = {
+  terang: {
+    tinta: "#0a1938",
+    redup: "#475569",
+    kertas: "#ffffff",
+    sorot: "#0038a8", // biru resmi ASEAN
+    biasa: "#94a3b8",
+    arahan: "#c98a00", // emas ASEAN
+    turun: "#ce1126", // merah resmi ASEAN
+    netral: "#f1f5f9",
+    naik: "#0f766e",
+    luar: "#e2e8f0",
+    arsir: "#f4f6fa",
+    garis: "#dce3f0",
+    pertanian: "#15803d",
+    industri: "#c98a00",
+    jasa: "#0038a8",
+  },
+  gelap: {
+    tinta: "#f8fafc",
+    redup: "#94a3b8",
+    kertas: "#0d1b3e",
+    sorot: "#4d88ff",
+    biasa: "#64748b",
+    arahan: "#fcd116", // kuning resmi ASEAN
+    turun: "#ff4d61",
+    netral: "#162854",
+    naik: "#2dd4bf",
+    luar: "#162854",
+    arsir: "#061028",
+    garis: "#1e356b",
+    pertanian: "#4ade80",
+    industri: "#fcd116",
+    jasa: "#60a5fa",
+  },
 };
+const WARNA = { ...TEMA_WARNA.terang };
+function terapkanTemaWarna(gelap) {
+  Object.assign(WARNA, gelap ? TEMA_WARNA.gelap : TEMA_WARNA.terang);
+}
 const HURUF = '"Libre Franklin", sans-serif';
 const HURUF_JUDUL = '"Source Serif 4", Georgia, serif';
 
@@ -495,7 +518,13 @@ function sumbu(judul) {
 // Latarnya tidak tembus pandang, supaya tulisan di belakangnya tidak mengganggu.
 const tooltip = (isi) => ({
   displayColors: false,
-  backgroundColor: WARNA.tinta,
+  backgroundColor: "rgba(15, 23, 42, 0.94)",
+  titleColor: "#ffffff",
+  bodyColor: "#f8fafc",
+  borderColor: "rgba(255, 255, 255, 0.12)",
+  borderWidth: 1,
+  cornerRadius: 10,
+  padding: { x: 12, y: 8 },
   callbacks: { title: () => "", label: isi },
 });
 

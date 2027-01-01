@@ -44,20 +44,28 @@
               <em class="menyusut">menyusut</em>
             </h1>
             <p class="pengantar">
-              Enam ekonomi terbesar ASEAN, 2015&ndash;2024.
+              Enam negara dengan PDB terbesar di ASEAN<span class="rinci"
+                >: ekonomi, pekerjaan, internet, dan kesehatan</span
+              >
+              dari 2015 sampai 2024. Data dari World Bank.
             </p>
             <p class="ajakan">
               <button id="mulai-cerita" type="button">Mulai cerita</button>
               <a href="#dasbor">Langsung ke dashboard</a>
             </p>
+            <p class="petunjuk-gulir" aria-hidden="true">Gulir untuk lanjut ↓</p>
           </div>
         </header>
       </div>
     </section>
 
     <div id="dasbor">
-      <h2>Jelajahi Data ASEAN</h2>
-      <p>Putar tahun, arahkan kursor, atau klik negara untuk membandingkan.</p>
+      <h2>Jelajahi datanya sendiri</h2>
+      <p>
+        Putar tahunnya, atau klik negara di peta dan chart mana pun. Pilih
+        negara kedua untuk membandingkannya.
+      </p>
+      <div id="pil-negara" role="group" aria-label="Pilih cepat negara"></div>
     </div>
 
     <div id="kontrol">
@@ -115,7 +123,7 @@
         </div>
         <div class="pilih">
           <label for="negara"
-            ><span>Sorot</span>
+            ><span>Sorot negara</span>
             <select id="negara" aria-label="Sorot negara"></select
           ></label>
           <button
@@ -131,6 +139,23 @@
             ><span class="vs">vs</span>
             <select id="pembanding" aria-label="Bandingkan dengan"></select
           ></label>
+          <button
+            id="hapus-pembanding"
+            type="button"
+            title="Hapus pembanding"
+            aria-label="Hapus negara pembanding"
+            hidden
+          >
+            ×
+          </button>
+          <button
+            id="tema-tombol"
+            type="button"
+            title="Ganti mode terang/gelap"
+            aria-label="Ganti mode terang atau gelap"
+          >
+            ☾
+          </button>
         </div>
       </div>
     </div>
