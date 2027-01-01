@@ -32,27 +32,17 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
   const PEMBUKA = { susunan: "peta", tahun: 2020 };
   const CERITA = [
     {
-      judul: "Filipina jatuh paling dalam, Vietnam hanya melambat",
+      judul: "Filipina jatuh terdalam, Vietnam tetap tumbuh",
       susunan: "garis",
       sumbu: "pertumbuhan",
       dari: 2015,
       sampai: 2020,
       fokus: 2020,
-      teks: () => {
-        const selaluTumbuh = (k) =>
-          [2015, 2016, 2017, 2018, 2019].every(
-            (y) => angkaTahun("pertumbuhan", k, y) > 0,
-          );
-        const laju = (k, y) =>
-          `${angka(Math.abs(angkaTahun("pertumbuhan", k, y)), 2)}%`;
-        return `Dari 2015 sampai 2019 ${berapaNegara(selaluTumbuh)} tumbuh. Pada 2020 ekonomi Filipina menyusut ${laju("PHL", 2020)}. Vietnam masih tumbuh ${laju(
-          "VNM",
-          2020,
-        )}, melambat dari ${laju("VNM", 2019)}.`;
-      },
+      teks: () =>
+        `2020: Filipina menyusut ${angka(Math.abs(angkaTahun("pertumbuhan", "PHL", 2020)), 2)}%, sementara Vietnam masih tumbuh ${angka(Math.abs(angkaTahun("pertumbuhan", "VNM", 2020)), 2)}%.`,
     },
     {
-      judul: "Tumbuh lagi, tetapi belum semua pulih",
+      judul: "Tumbuh lagi, tapi belum pulih",
       susunan: "garis",
       sumbu: "ukuran",
       dari: 2019,
@@ -61,13 +51,11 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
       // rata kiri, karena garis Thailand datang dari kiri bawah
       catat: () => [
         tahunPulih("THA"),
-        `Kembali pada ${tahunPulih("THA")}`,
+        `Pulih ${tahunPulih("THA")}`,
         "left",
       ],
       teks: () =>
-        `Pada 2021 ${berapaNegara((k) => angkaTahun("pertumbuhan", k, 2021) > 0)} tumbuh, tetapi ekonomi ${daftarNama(
-          belumPulih(2021),
-        )} belum sebesar 2019. Thailand baru mencapainya pada ${tahunPulih("THA")}.`,
+        `Ekonomi ${daftarNama(belumPulih(2021))} baru kembali ke level 2019 setelah 2021 (Thailand paling akhir: ${tahunPulih("THA")}).`,
     },
     {
       judul: "Harapan hidup ikut turun",
@@ -78,13 +66,10 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
       negara: "PHL",
       catat: () => [
         2021,
-        `${angka(angkaTahun("harapanHidup", "PHL", 2021), 2)} tahun`,
+        `${angka(angkaTahun("harapanHidup", "PHL", 2021), 2)} thn`,
       ],
       teks: () =>
-        `Pada 2021, harapan hidup di ${berapaNegara((k) => selisih("harapanHidup", k, 2021, 2019) < 0)} lebih rendah daripada 2019. Filipina: ${angka(
-          angkaTahun("harapanHidup", "PHL", 2019),
-          2,
-        )} menjadi ${angka(angkaTahun("harapanHidup", "PHL", 2021), 2)} tahun.`,
+        `2021: ${berapaNegara((k) => selisih("harapanHidup", k, 2021, 2019) < 0)} turun di bawah 2019. Filipina turun ke ${angka(angkaTahun("harapanHidup", "PHL", 2021), 2)} tahun.`,
     },
     {
       judul: "Sekarang giliran Anda",
@@ -92,7 +77,7 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
       tahun: 2024,
       tombol: true,
       teks: () =>
-        `Pada 2024, ekonomi ${berapaNegara((k) => angkaTahun("pertumbuhan", k, 2024) > 0)} tumbuh. Pilih negara, geser tahunnya, dan cari cerita Anda sendiri.`,
+        `2024: ${berapaNegara((k) => angkaTahun("pertumbuhan", k, 2024) > 0)} tumbuh. Pilih negara & geser tahunnya.`,
     },
   ];
 
@@ -572,14 +557,20 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
       ctx.arc(t.x, t.y, Math.max(0, t.r), 0, 2 * Math.PI);
       ctx.fill();
     });
-    // Titik yang sedang ditunjuk diberi lingkaran.
-    if (ditunjuk) {
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = WARNA.tinta;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(ditunjuk.x, ditunjuk.y, ditunjuk.r + 4, 0, 2 * Math.PI);
-      ctx.stroke();
+    // Titik yang sedang ditunjuk diberi lingkaran halus.
+    if (ditunjuk || cincin > 0.02) {
+      const target = ditunjuk ? 1 : 0;
+      cincin += (target - cincin) * (jeda === Infinity ? 1 : 1 - Math.exp(-jeda / 45));
+      if (Math.abs(target - cincin) > 0.01) bergerak = true;
+      const t = ditunjuk || terakhirDitunjuk;
+      if (t && cincin > 0.02) {
+        ctx.globalAlpha = cincin;
+        ctx.strokeStyle = WARNA.sorot;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.r + 2 + cincin * 3, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
     }
     ctx.globalAlpha = latar;
     gambarLabel();
@@ -605,7 +596,11 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
   }
 
   // ---------- Tooltip titik ----------
-  let ditunjuk = null;
+  let ditunjuk = null,
+    terakhirDitunjuk = null,
+    cincin = 0,
+    jedaLepas = null;
+  tip.hidden = false;
   function isiTooltip(t) {
     const baris = [
       `${NEGARA[t.kode]}, ${t.tahun}`,
@@ -618,6 +613,7 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
     return baris.join("\n");
   }
   function tunjuk(e) {
+    clearTimeout(jedaLepas);
     const b = kanvas.getBoundingClientRect(),
       x = e.clientX - b.left,
       y = e.clientY - b.top;
@@ -630,22 +626,30 @@ let bangunkanCerita = () => {}; // diisi di bawah, dipanggil juga saat data API 
         baru = t;
       }
     });
+    if (!baru) {
+      lepas(false);
+      return;
+    }
     if (baru === ditunjuk) return;
     ditunjuk = baru;
-    tip.hidden = !baru;
-    if (baru) {
-      tip.textContent = isiTooltip(baru);
-      tip.style.left = `${Math.max(4, Math.min(W - tip.offsetWidth - 4, baru.x - tip.offsetWidth / 2))}px`;
-      tip.style.top = `${baru.y - tip.offsetHeight - 14 < 0 ? baru.y + 16 : baru.y - tip.offsetHeight - 14}px`;
-    }
+    terakhirDitunjuk = baru;
+    tip.textContent = isiTooltip(baru);
+    tip.style.left = `${Math.max(4, Math.min(W - tip.offsetWidth - 4, baru.x - tip.offsetWidth / 2))}px`;
+    tip.style.top = `${baru.y - tip.offsetHeight - 14 < 0 ? baru.y + 16 : baru.y - tip.offsetHeight - 14}px`;
+    tip.classList.add("aktif");
     bangunkanCerita();
   }
-  const lepas = () => {
-    if (ditunjuk) {
-      ditunjuk = null;
-      tip.hidden = true;
-      bangunkanCerita();
-    }
+  const lepas = (segera = true) => {
+    clearTimeout(jedaLepas);
+    const jalankan = () => {
+      if (ditunjuk) {
+        ditunjuk = null;
+        tip.classList.remove("aktif");
+        bangunkanCerita();
+      }
+    };
+    if (segera) jalankan();
+    else jedaLepas = setTimeout(jalankan, 50);
   };
   // Didengarkan di seluruh bagian cerita, karena lapisan teks berada di atas canvas.
   el("cerita").addEventListener("pointermove", (e) => {

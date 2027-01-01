@@ -327,6 +327,7 @@ function perbaruiPilihan() {
     o.disabled = o.value === sorot;
   });
   el("kontrol").classList.toggle("dibandingkan", Boolean(pembanding));
+  el("tukar-negara").hidden = !pembanding;
   gambarUlang();
 }
 
@@ -359,6 +360,9 @@ el("negara").addEventListener("change", (e) => pilihNegara(e.target.value));
 el("pembanding").addEventListener("change", (e) =>
   pilihPembanding(e.target.value),
 );
+el("tukar-negara").addEventListener("click", () => {
+  if (pembanding) pilihNegara(pembanding);
+});
 perbaruiPilihan();
 
 // Pintasan ke tahun kunci: 2019 sebelum pandemi, 2020 pandemi, 2024 terbaru.

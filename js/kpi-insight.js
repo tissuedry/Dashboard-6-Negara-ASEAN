@@ -241,62 +241,38 @@ const SEBUTAN = {
 // Satu atau dua kalimat pendek per chart, paling banyak 20 kata, yang menjawab pertanyaan di judul chartnya.
 // Isinya hanya membaca data, tidak menyebut penyebab. Kata "lihat Catatan data" otomatis menjadi tautan (tulisTeks di app.js).
 const INSIGHT = {
-  // Negara mana yang paling banyak online? Jawabannya selalu disebut dulu, baru negara yang disorot.
+  // Negara mana yang paling banyak online?
   internet(y, kode) {
     const teratas = palingTinggi("internet", y);
-    const awal = `Pada ${y}, ${NEGARA[teratas]} teratas, ${angka(angkaTahun("internet", teratas, y), 2)}%`;
-    const ke = `${NEGARA[kode]} peringkat ${peringkat("internet", kode, y)}`;
-    if (internetJanggal("PHL", y)) {
-      const turun = `turun ${angka(-selisih("internet", "PHL", y, y - 1), 2)} poin persen, lihat Catatan data.`;
-      if (kode === "PHL") return `${awal}; ${ke}, ${turun}`;
-      return kode === teratas
-        ? `${awal}. Filipina ${turun}`
-        : `${awal}; ${ke}. Filipina ${turun}`;
-    }
-    if (kode === teratas) {
-      const [kedua] = KODE.filter((k) => k !== kode).sort(
-        (a, b) => angkaTahun("internet", b, y) - angkaTahun("internet", a, y),
-      );
-      return `${awal}, unggul ${angka(selisihNegara("internet", kode, kedua, y), 2)} poin persen dari ${NEGARA[kedua]}.`;
-    }
-    return `${awal}. ${ke} dari 6, ${angka(angkaTahun("internet", kode, y), 2)}%.`;
+    const awal = `${y}: ${NEGARA[teratas]} tertinggi (${angka(angkaTahun("internet", teratas, y), 2)}%)`;
+    if (internetJanggal("PHL", y) && kode === "PHL")
+      return `${awal}; Filipina turun, lihat Catatan data.`;
+    if (kode === teratas) return `${awal}.`;
+    return `${awal}; ${NEGARA[kode]} #${peringkat("internet", kode, y)} (${angka(angkaTahun("internet", kode, y), 2)}%).`;
   },
 
   // Kapan pengangguran mulai turun lagi?
   pengangguran(y, kode) {
-    const tempat = `${NEGARA[kode]} ${posisi("pengangguran", kode, y)}`;
+    const nilai = `${angka(angkaTahun("pengangguran", kode, y), 2)}%`;
     if (y === TAHUN_AWAL)
-      return `Pada ${y}, pengangguran ${tempat} dari 6 negara.`;
-    const mulai = mulaiTurun(kode),
-      semua = Math.max(...KODE.map(mulaiTurun));
-    if (y < semua)
-      return `Pada ${y}, pengangguran ${y === 2021 ? "masih " : ""}${perubahanTerbanyak("pengangguran", y)}; ${tempat}.`;
-    const lebihAwal = KODE.filter((k) => mulaiTurun(k) < mulai);
-    const lain = lebihAwal.length
-      ? `; ${daftarNama(lebihAwal)} sudah sejak ${mulaiTurun(lebihAwal[0])}`
-      : `, negara lain pada ${semua}`;
-    return `Pengangguran ${NEGARA[kode]} mulai turun pada ${mulai}${lain}. Pada ${y}, ${tempat} dari 6.`;
+      return `${y}: ${NEGARA[kode]} ${nilai} (${posisi("pengangguran", kode, y)}).`;
+    const mulai = mulaiTurun(kode);
+    return y >= mulai
+      ? `${NEGARA[kode]} mulai turun ${mulai}; ${y} di ${nilai}.`
+      : `${y}: ${NEGARA[kode]} ${nilai}, ${perubahanTerbanyak("pengangguran", y)}.`;
   },
 
   // Orang (negara) bekerja di sektor apa?
   sektor(y, kode) {
+    if (pertanianJanggal(kode, y))
+      return `${y}: pertanian Vietnam ${angka(angkaTahun("pertanian", kode, y), 2)}% (resmi 27,5%, lihat Catatan data).`;
     const terbesar = ["pertanian", "industri", "jasa"].sort(
       (a, b) => angkaTahun(b, kode, y) - angkaTahun(a, kode, y),
     )[0];
-    const awal = `Pada ${y}, pekerja ${NEGARA[kode]} terbanyak di ${terbesar}`;
-    const beda = selisih("pertanian", kode, y, TAHUN_AWAL);
-    if (pertanianJanggal(kode, y))
-      return `Pada ${y}, pertanian Vietnam ${angka(angkaTahun("pertanian", kode, y), 2)}%, padahal angka resminya 27,5%. Lihat Catatan data.`;
-    if (y === TAHUN_AWAL)
-      return `${awal}, ${angka(angkaTahun(terbesar, kode, y), 2)}%.`;
-    if (beda === 0)
-      return `${awal}; porsi pertanian sama dengan ${TAHUN_AWAL}.`;
-    return `${awal}; porsi pertanian ${beda > 0 ? "naik" : "turun"} ${angka(Math.abs(beda), 2)} poin persen sejak ${TAHUN_AWAL}.`;
+    return `${y}: dominan di ${terbesar} (${angka(angkaTahun(terbesar, kode, y), 2)}%).`;
   },
 
   // Makin kaya, makin banyak yang online?
-  // Dicari pengecualian yang melibatkan negara yang disorot: satu negara lebih kaya, tetapi negara satunya lebih online.
-  // Kalau ada beberapa, yang disebut adalah yang selisih internetnya paling besar.
   gelembung(y, kode) {
     const kaya = (k) => angkaTahun("pdbPerKapita", k, y),
       online = (k) => angkaTahun("internet", k, y);
@@ -308,7 +284,7 @@ const INSIGHT = {
     );
     return lawan
       ? kayaDanOnline(y, kode, lawan)
-      : `Umumnya ya: pada ${y}, ${NEGARA[kode]} peringkat ${peringkat("pdbPerKapita", kode, y)} untuk PDB per orang maupun pengguna internet.`;
+      : `Ya — ${NEGARA[kode]} #${peringkat("pdbPerKapita", kode, y)} di PDB/kapita & internet (${y}).`;
   },
 
   // Judul dan isinya mengikuti indikator yang dipilih di chart 6.

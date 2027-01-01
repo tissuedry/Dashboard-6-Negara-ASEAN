@@ -303,21 +303,21 @@ let versiData = 1; // bertambah saat data dari API masuk, supaya semua kalimat d
 
 // Satu warna satu arti. Warna yang sama juga ada di bagian :root pada style.css.
 const WARNA = {
-  tinta: "#14213d",
-  redup: "#56607a",
-  kertas: "#fbf8f2", // teks dan latar. Teksnya biru sangat tua di atas kertas gading
-  sorot: "#141414",
-  biasa: "#8a8a8a", // hitam = negara yang disorot, abu-abu = negara lain, di semua chart
-  arahan: "#4d4d4d", // negara pembanding, atau negara lain yang sedang ditunjuk kursor: tetap abu-abu, hanya lebih tua
-  turun: "#d0021b",
-  netral: "#eeebe5",
-  naik: "#1f5f8b", // merah = menyusut, biru = tumbuh, hanya untuk pertumbuhan PDB
-  luar: "#e6e0d4",
-  arsir: "#f3eee3",
-  garis: "#d8d0c0", // wilayah di luar enam negara, latar yang diarsir, dan garis bantu
-  pertanian: "#2f6b2f",
-  industri: "#c07e00",
-  jasa: "#8e5ba6", // hanya di donat, tetap bisa dibedakan saat buta warna
+  tinta: "#0f172a",
+  redup: "#475569",
+  kertas: "#ffffff", // permukaan kartu & kanvas
+  sorot: "#1d4ed8", // biru kobalt = negara yang disorot
+  biasa: "#94a3b8", // abu-abu slate = negara lain
+  arahan: "#d97706", // emas/amber = negara pembanding & hover
+  turun: "#e11d48", // merah rose = menyusut
+  netral: "#f1f5f9",
+  naik: "#0d9488", // teal zamrud = tumbuh
+  luar: "#e2e8f0",
+  arsir: "#f1f5f9",
+  garis: "#e2e8f0",
+  pertanian: "#15803d",
+  industri: "#d97706",
+  jasa: "#6d28d9", // tetap bisa dibedakan saat buta warna
 };
 const HURUF = '"Libre Franklin", sans-serif';
 const HURUF_JUDUL = '"Source Serif 4", Georgia, serif';

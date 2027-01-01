@@ -44,10 +44,7 @@
               <em class="menyusut">menyusut</em>
             </h1>
             <p class="pengantar">
-              Enam negara dengan PDB terbesar di ASEAN<span class="rinci"
-                >: ekonomi, pekerjaan, internet, dan kesehatan</span
-              >
-              dari 2015 sampai 2024. Data dari World Bank.
+              Enam ekonomi terbesar ASEAN, 2015&ndash;2024.
             </p>
             <p class="ajakan">
               <button id="mulai-cerita" type="button">Mulai cerita</button>
@@ -59,11 +56,8 @@
     </section>
 
     <div id="dasbor">
-      <h2>Jelajahi datanya sendiri</h2>
-      <p>
-        Putar tahunnya, atau klik negara di peta dan chart mana pun. Pilih
-        negara kedua untuk membandingkannya.
-      </p>
+      <h2>Jelajahi Data ASEAN</h2>
+      <p>Putar tahun, arahkan kursor, atau klik negara untuk membandingkan.</p>
     </div>
 
     <div id="kontrol">
@@ -121,9 +115,18 @@
         </div>
         <div class="pilih">
           <label for="negara"
-            ><span>Sorot negara</span>
+            ><span>Sorot</span>
             <select id="negara" aria-label="Sorot negara"></select
           ></label>
+          <button
+            id="tukar-negara"
+            type="button"
+            title="Tukar negara sorotan dan pembanding"
+            aria-label="Tukar negara sorotan dan pembanding"
+            hidden
+          >
+            ⇄
+          </button>
           <label for="pembanding"
             ><span class="vs">vs</span>
             <select id="pembanding" aria-label="Bandingkan dengan"></select
